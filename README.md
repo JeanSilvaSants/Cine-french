@@ -6,6 +6,7 @@ App de estudo de francês em trilha gamificada, com frases do dia a dia sempre e
 
 - **Seção 1 · Fundamentos (A1):** 8 unidades. Temas inspirados em Emily in Paris, Amélie, Dix pour cent, Lupin, Intocáveis, Ratatouille, A Riviera Não é Aqui e comédias românticas.
 - **Seção 2 · Explorador (A1):** 8 unidades. Temas inspirados em Le Bureau des légendes, Hippocrate, Albergue Espanhol, Astrid et Raphaëlle, Camping, Coco Antes de Chanel, Le Sens de la fête e Les Choristes.
+- **Seção 3 · Viajante (A2):** 8 unidades. Temas inspirados em Táxi, Que Mal Eu Fiz a Deus?, filmes de Natal, Skam France, Family Business, O Chef, os policiais de Marseille e O Jantar dos Malas.
 - Cada unidade traz 12 frases com dica de uso, 8 palavras-chave, 4 trocas de diálogo, 3 notas de gramática, uma nota "Na tela" e uma história interativa.
 - Cada unidade tem 7 etapas: 3 lições, história, prática personalizada, baú e desafio lendário.
 
@@ -18,6 +19,7 @@ Ofensiva com bloqueio, XP, meta diária, vidas, gemas, missões diárias e mensa
 - `src/app.html`: interface e lógica, com o marcador `/*CONTENT*/`
 - `src/content.js`: dados da Seção 1 (`UNITS`, `NEXT`)
 - `src/content2.js`: dados da Seção 2 (`UNITS.push(...)`)
+- `src/content3.js`: dados da Seção 3
 - `build.py`: gera `index.html`, uma página única e autossuficiente
 
 ```
