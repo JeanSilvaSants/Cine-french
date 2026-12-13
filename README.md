@@ -1,0 +1,29 @@
+# Ciné Français
+
+App de estudo de francês em trilha gamificada, com frases do dia a dia sempre em contexto. Cada unidade se passa num cenário inspirado numa série ou filme francês. Os diálogos e personagens são originais: nenhuma fala foi copiada das obras.
+
+## Conteúdo
+
+- **Seção 1 · Fundamentos (A1):** 8 unidades. Temas inspirados em Emily in Paris, Amélie, Dix pour cent, Lupin, Intocáveis, Ratatouille, A Riviera Não é Aqui e comédias românticas.
+- **Seção 2 · Explorador (A1):** 8 unidades. Temas inspirados em Le Bureau des légendes, Hippocrate, Albergue Espanhol, Astrid et Raphaëlle, Camping, Coco Antes de Chanel, Le Sens de la fête e Les Choristes.
+- Cada unidade traz 12 frases com dica de uso, 8 palavras-chave, 4 trocas de diálogo, 3 notas de gramática, uma nota "Na tela" e uma história interativa.
+- Cada unidade tem 7 etapas: 3 lições, história, prática personalizada, baú e desafio lendário.
+
+## Recursos
+
+Ofensiva com bloqueio, XP, meta diária, vidas, gemas, missões diárias e mensais, liga semanal simulada, central de prática (erros, frases fracas, escuta, vocabulário) e guia da unidade. O áudio em francês usa a síntese de voz do navegador (fr-FR).
+
+## Estrutura
+
+- `src/app.html`: interface e lógica, com o marcador `/*CONTENT*/`
+- `src/content.js`: dados da Seção 1 (`UNITS`, `NEXT`)
+- `src/content2.js`: dados da Seção 2 (`UNITS.push(...)`)
+- `build.py`: gera `index.html`, uma página única e autossuficiente
+
+```
+python3 build.py
+```
+
+## Progresso
+
+O progresso fica salvo no `localStorage` (chave `cinefr_v1`). Quando o app roda como artifact do Claude, ele também é sincronizado com a conta do usuário, no documento `data/users/<id>/progress`. Unidades novas devem ser **acrescentadas ao fim** de `UNITS`, porque os ids das frases dependem da posição (`u{unidade}p{frase}`).

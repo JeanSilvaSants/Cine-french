@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciné Français</title>
+<meta name="claude:search" content="App de estudo de francês em trilha gamificada, com unidades inspiradas em séries e filmes franceses, em duas seções de nível A1. A pessoa faz lições curtas de tradução, escuta, pares e respostas em diálogo, lê histórias interativas e revisa erros, ganhando XP, ofensiva diária, gemas e posição numa liga. O progresso fica salvo na conta de quem usa. Visual de app de idiomas com trilha em zigue-zague, faixas coloridas por unidade e áudio em francês.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f24);--ink:light-dark(#15173a,#eef0ff);--mut:light-dark(#5c5f86,#a3a7d1);--line:light-dark(#e4e6f3,#262a4d);--card:light-dark(#f4f5fc,#161939);--blue:#2633d9;--yel:#ffc928;--red:#ff4b3e;--okb:light-dark(#e6e9ff,#1c2160);--okt:light-dark(#1a239e,#c9cdff);--bdb:light-dark(#ffe7e5,#3a1517);--bdt:light-dark(#b3221a,#ffb4ad);--lock:light-dark(#d9dbe8,#2c3054)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+svg{display:block}
+.btn{min-height:48px;padding:0 22px;border-radius:14px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 4px 0 #141c8c;letter-spacing:.01em}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #141c8c}
+.btn:disabled{background:var(--lock);color:var(--mut);box-shadow:0 4px 0 var(--line);cursor:default}
+.btn.sec{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #b3221a}
+.btn.yel{background:var(--yel);color:#2a2000;box-shadow:0 4px 0 #c79600}
+/* shell */
+#app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--bg);border-bottom:2px solid var(--line)}
+#top .logo{font-family:Fraunces,serif;font-weight:800;font-size:22px;margin-right:auto;color:var(--blue)}
+:root[data-theme=dark] #top .logo{color:#aeb4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #top .logo{color:#aeb4ff}}
+.stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;padding:6px 8px;border-radius:10px}
+.stat svg{width:22px;height:22px}
+.s-fire{color:#ff7a1a}.s-fire.off{color:var(--mut)}.s-gem{color:#2ab0ff}.s-heart{color:var(--red)}
+#main{padding:0 0 110px;width:100%;max-width:640px;margin:0 auto}
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:space-around;background:var(--bg);border-top:2px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--mut);padding:6px 2px;border-radius:12px;min-height:52px}
+#nav button svg{width:24px;height:24px}
+#nav button.on{color:var(--okt);background:var(--okb)}
+#side{display:none}
+@media(min-width:1000px){
+ #app{grid-template-columns:220px minmax(0,1fr) 320px;grid-template-rows:auto 1fr}
+ #top{grid-column:1/-1}
+ #nav{position:sticky;top:64px;align-self:start;flex-direction:column;justify-content:flex-start;border:0;border-right:2px solid var(--line);height:calc(100vh - 64px);padding:16px 10px;gap:6px}
+ #nav button{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:10px 14px;justify-content:flex-start}
+ #main{padding-bottom:60px}
+ #side{display:block;padding:20px 20px 40px 0;position:sticky;top:64px;align-self:start}
+}
+/* path */
+.sec-h{padding:18px 16px 4px;font-weight:700;color:var(--mut);font-size:14px}
+.unit{margin-top:12px;scroll-margin-top:110px}
+.band{margin:0 12px;border-radius:18px;padding:18px 18px;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.band small{display:block;font-weight:700;opacity:.85;font-size:13.5px}
+.band h2{font-size:clamp(24px,5vw,32px);margin:4px 0 4px}
+.band p{margin:0;font-size:14.5px;opacity:.95}
+.band .art{width:74px;height:74px;opacity:.95}
+.band .gb{margin-top:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid rgba(255,255,255,.5);font-weight:800;color:#fff}
+.band .gb:hover{background:rgba(255,255,255,.15)}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px 0 18px}
+.node{position:relative;width:76px;height:70px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:transform .1s}
+.node svg{width:34px;height:34px}
+.node:active{transform:translateY(4px)}
+.node.lock{background:var(--lock)!important;color:var(--mut);box-shadow:0 7px 0 var(--line)!important}
+.node.done{background:var(--yel)!important;color:#7a5800;box-shadow:0 7px 0 #c79600!important}
+.node .lbl{position:absolute;top:-44px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--bg);border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:14px;padding:6px 12px;border-radius:12px}
+.node .lbl::after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--line);border-bottom:0}
+.node.cur{outline:6px solid color-mix(in srgb,var(--c) 30%,transparent);outline-offset:5px}
+.node .pr{position:absolute;bottom:-26px;font-size:13px;font-weight:800;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.node.cur .lbl{animation:bob 1.6s ease-in-out infinite}}
+@keyframes bob{50%{transform:translate(-50%,-5px)}}
+.next{margin:28px 12px 0;padding:18px;border-radius:18px;background:var(--card);border:2px dashed var(--line)}
+.next h3{font-size:20px;margin-bottom:6px}
+.next ul{margin:6px 0 0;padding-left:20px;color:var(--mut)}
+/* cards */
+.pg{padding:16px}
+.pg>h1{font-size:clamp(30px,6vw,40px);margin:8px 0 6px}
+.lead{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{font-size:19px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.bar{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:8px}
+.mut{color:var(--mut)}
+.big{font-family:Fraunces,serif;font-size:36px;font-weight:800;line-height:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);font-weight:700}
+.chip.on{border-color:var(--blue);background:var(--okb);color:var(--okt)}
+.voc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.voc:first-child{border-top:0}
+.voc b{display:block}
+.voc.dim{opacity:.45}
+.spk{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff;flex:none}
+.spk svg{width:22px;height:22px}
+input[type=search],input[type=text]{width:100%;font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.lg-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px}
+.lg-row.me{background:var(--okb);color:var(--okt);font-weight:800}
+.lg-z{font-size:13px;font-weight:800;padding:6px 10px;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:130px;margin-top:10px}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px;color:var(--mut);gap:4px}
+.days i{display:block;width:100%;max-width:34px;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px}
+/* lesson overlay */
+#ov{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#ov[hidden],#modal[hidden]{display:none}
+.lbar{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:820px;width:100%;margin:0 auto}
+.lbar .x{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);border-radius:12px}
+.pbar{flex:1;height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .3s}
+.lbody{flex:1;overflow-y:auto;padding:10px 16px 20px;max-width:720px;width:100%;margin:0 auto}
+.lbody h2{font-size:clamp(22px,4.5vw,30px);margin:10px 0 18px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:8px;background:var(--yel);color:#3a2b00;margin-bottom:6px}
+.say{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.bubble{border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-size:19px;font-weight:600}
+.bubble .pt{display:block;font-size:14.5px;color:var(--mut);font-weight:500;margin-top:2px}
+.who{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:Fraunces,serif;font-weight:800;font-size:22px;color:#fff;flex:none}
+.ans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:22px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:17px;font-weight:600;background:var(--bg)}
+.tile.used{color:transparent;background:var(--line);box-shadow:none;pointer-events:none}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:17px;font-weight:600;display:flex;gap:12px;align-items:center}
+.opt .k{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mut);flex:none}
+.opt.on{border-color:var(--blue);background:var(--okb);color:var(--okt);box-shadow:0 3px 0 var(--blue)}
+.opt.good{border-color:var(--blue);background:var(--okb);color:var(--okt)}
+.opt.bad{border-color:var(--red);background:var(--bdb);color:var(--bdt)}
+.opt:disabled{cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mgrid .opt{justify-content:center;text-align:center}
+.mgrid .opt.ok{opacity:.35;pointer-events:none}
+.gapline{font-size:21px;font-weight:600;margin-bottom:6px}
+.gapline u{text-decoration:none;display:inline-block;min-width:80px;border-bottom:3px solid var(--blue);color:var(--blue)}
+.audios{display:flex;gap:14px;justify-content:center;margin:10px 0 24px}
+.aud{width:96px;height:80px;border-radius:18px;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 #141c8c}
+.aud.sm{width:64px;height:64px}
+.aud svg{width:38px;height:38px}
+.aud.sm svg{width:26px;height:26px}
+.lfoot{border-top:2px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.lfoot .in{max-width:720px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lfoot .fb{flex:1 1 260px}
+.lfoot .btn{flex:0 0 auto;min-width:160px}
+.lfoot.ok{background:var(--okb);color:var(--okt);border-color:transparent}
+.lfoot.bad{background:var(--bdb);color:var(--bdt);border-color:transparent}
+.lfoot.bad .btn{background:var(--red);box-shadow:0 4px 0 #b3221a}
+.fb b{font-family:Fraunces,serif;font-size:22px;display:block}
+.fb .tip{font-size:14.5px;margin-top:4px;opacity:.95}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+/* story */
+.st-line{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.st-line .bubble{font-size:18px;cursor:pointer}
+.st-n{font-style:italic;color:var(--mut);margin:6px 0 16px;padding-left:12px;border-left:3px solid var(--line)}
+.st-q{background:var(--card);border-radius:16px;padding:14px;margin:6px 0 18px}
+.st-q p{margin:0 0 10px;font-weight:700}
+.trt{margin-left:auto;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);font-weight:700;font-size:14px}
+/* modal */
+#modal{position:fixed;inset:0;z-index:30;background:rgba(10,12,35,.55);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--bg);border-radius:22px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px}
+.mbox h2{font-size:28px;margin-bottom:8px}
+.mbox .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mbox .acts .btn{flex:1 1 160px}
+.gh{border-radius:16px;padding:18px;color:#fff;margin:-4px 0 16px}
+.gh h2{color:#fff}
+.note{border-left:4px solid var(--yel);padding:4px 0 4px 12px;margin:10px 0}
+.res{text-align:center;padding:40px 16px}
+.res .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px auto;max-width:480px}
+.res .stats div{border:2px solid var(--line);border-radius:16px;padding:12px 6px}
+.res .stats b{display:block;font-family:Fraunces,serif;font-size:28px}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;max-width:90vw;display:none}
+.small{font-size:13.5px}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="top">
+ <span class="logo">Ciné Français</span>
+ <span class="stat s-fire" id="h-streak" title="Ofensiva"></span>
+ <span class="stat s-gem" id="h-gems" title="Gemas"></span>
+ <span class="stat s-heart" id="h-hearts" title="Vidas"></span>
+</header>
+<nav id="nav">
+ <button data-a="tab" data-v="path" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg>Trilha</button>
+ <button data-a="tab" data-v="prac"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h2V7h3v10H4v-3H2zm20 0h-2V7h-3v10h3v-3h2zM8 11h8v2H8z"/></svg>Prática</button>
+ <button data-a="tab" data-v="mis"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h11l-2 4 2 4H7v10H5z"/></svg>Missões</button>
+ <button data-a="tab" data-v="lg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h4v3a4 4 0 0 1-4 4h-.5A5 5 0 0 1 13 15v3h4v3H7v-3h4v-3a5 5 0 0 1-3.5-3H7a4 4 0 0 1-4-4V5h4zM5 7v1a2 2 0 0 0 2 2V7zm14 0h-2v3a2 2 0 0 0 2-2z"/></svg>Liga</button>
+ <button data-a="tab" data-v="me"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10a9 9 0 0 1 18 0z"/></svg>Perfil</button>
+</nav>
+<main id="main"><p class="pg">Carregando o curso…</p></main>
+<aside id="side"></aside>
+</div>
+<div id="ov" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+const UNITS=[
+{t:"Premier jour à Paris",pt:"Primeiro dia em Paris",insp:"Emily in Paris",topic:"Cumprimentar, se apresentar e pedir para repetir",col:"#2633d9",ic:"tower",
+ph:[
+["Bonjour, je m'appelle Bia.","Olá, meu nome é Bia.","\"Je m'appelle\" = literalmente \"eu me chamo\". O \"je\" vira \"j'\" ou \"m'\" antes de vogal: m'appelle, j'habite."],
+["Enchantée.","Prazer.","Mulher escreve enchantée, homem escreve enchanté. A pronúncia é a mesma."],
+["Je suis brésilienne.","Eu sou brasileira.","Nacionalidade muda com o gênero: brésilien (ele), brésilienne (ela). Em francês não vai maiúscula."],
+["J'habite à Paris.","Eu moro em Paris.","Com cidades usa-se \"à\": à Paris, à Lyon. Com países femininos, \"en\": en France."],
+["Vous parlez anglais ?","Você fala inglês?","\"Vous\" é o tratamento formal (ou plural). Use com desconhecidos, atendentes e chefes."],
+["Je parle un peu français.","Eu falo um pouco de francês.","Com o verbo parler, o idioma vem sem artigo: je parle français, je parle un peu anglais."],
+["Pardon, je ne comprends pas.","Desculpe, eu não entendo.","A negação abraça o verbo: ne + verbo + pas. Na fala rápida o \"ne\" quase some: \"je comprends pas\"."],
+["Vous pouvez répéter, s'il vous plaît ?","Pode repetir, por favor?","Frase de sobrevivência número 1. \"S'il vous plaît\" (formal) / \"s'il te plaît\" (informal)."],
+["Ça va ?","Tudo bem?","Serve para perguntar e para responder: \"Ça va ?\" \"Ça va !\"."],
+["Ça va bien, merci. Et toi ?","Tudo bem, obrigada. E você?","\"Et toi ?\" é informal. Com alguém que você trata por vous, diga \"Et vous ?\"."],
+["Bonne journée !","Tenha um bom dia!","Dito ao se despedir durante o dia. À noite, \"Bonne soirée !\"."],
+["À demain !","Até amanhã!","Outras despedidas úteis: à bientôt (até breve), à plus (até mais, bem informal)."]],
+w:[["bonjour","olá / bom dia"],["merci","obrigado"],["pardon","desculpe"],["oui","sim"],["non","não"],["demain","amanhã"],["un peu","um pouco"],["s'il vous plaît","por favor"]],
+ex:[["Bonjour ! Vous êtes la nouvelle ?","Olá! Você é a nova?","Oui, bonjour ! Je m'appelle Bia.","C'est trop salé.","Je descends à la prochaine."],
+["Ça va ?","Tudo bem?","Ça va bien, merci. Et toi ?","Tournez à gauche.","Un kilo de tomates."],
+["Vous parlez français ?","Você fala francês?","Je parle un peu français.","Il fait froid aujourd'hui.","L'addition, s'il vous plaît."],
+["Bon, à demain, Bia !","Bom, até amanhã, Bia!","À demain ! Bonne soirée !","Enchantée, je suis en retard.","Je voudrais un café."]],
+gr:[["Tu ou vous?","Use \"vous\" com desconhecidos, atendentes, chefes e com mais de uma pessoa. Use \"tu\" com amigos, família e colegas que propõem: \"On se tutoie ?\" (vamos nos tratar por tu?)."],
+["Je, j', m'","Antes de vogal ou h mudo, o \"e\" cai: je + habite = j'habite; me + appelle = m'appelle. Isso se chama elisão e acontece o tempo todo."],
+["Masculino e feminino","Muitos adjetivos ganham -e no feminino: enchanté/enchantée, content/contente. Nacionalidades em -ien viram -ienne: brésilien/brésilienne."]],
+tela:"Em séries que se passam em escritórios parisienses, ninguém entra numa loja ou elevador sem dizer \"Bonjour\". Pular o bonjour soa grosseiro, mesmo se você só quer fazer uma pergunta.",
+story:{t:"La nouvelle",d:"Bia chega no primeiro dia de trabalho numa agência de marketing em Paris.",l:[
+{n:"Segunda-feira, 9h. Bia entra na agência de marketing. Uma mulher sorri na recepção."},
+{s:"Margaux",f:"Bonjour ! Vous êtes la nouvelle ?",p:"Olá! Você é a nova?"},
+{s:"Bia",f:"Oui, bonjour ! Je m'appelle Bia.",p:"Sim, olá! Meu nome é Bia."},
+{s:"Margaux",f:"Enchantée, Bia. Moi, c'est Margaux.",p:"Prazer, Bia. Eu sou a Margaux."},
+{q:"Quem é Margaux?",o:["Uma colega da agência","A chefe de Bia","Uma turista"],a:0},
+{s:"Bia",f:"Enchantée ! Pardon, je parle un peu français...",p:"Prazer! Desculpe, eu falo um pouco de francês..."},
+{s:"Margaux",f:"Pas de problème. Vous êtes américaine ?",p:"Sem problema. Você é americana?"},
+{pick:["Non, je suis brésilienne.","Oui, une table pour deux.","Il pleut encore !"],a:0,s:"Bia",p:"Não, sou brasileira."},
+{s:"Margaux",f:"Ah, super ! Bienvenue à l'agence !",p:"Ah, que ótimo! Bem-vinda à agência!"},
+{s:"Margaux",f:"Ici, tout le monde se tutoie. D'accord ?",p:"Aqui todo mundo se trata por \"tu\". Combinado?"},
+{q:"O que Margaux diz sobre a agência?",o:["Todos se tratam de forma informal (tu)","Todos falam inglês","Todos chegam atrasados"],a:0},
+{s:"Bia",f:"D'accord ! Alors... ça va, Margaux ?",p:"Combinado! Então... tudo bem, Margaux?"},
+{s:"Margaux",f:"Ça va bien, merci. Et toi ?",p:"Tudo bem, obrigada. E você?"},
+{s:"Bia",f:"Ça va ! Un peu nerveuse, mais ça va.",p:"Tudo! Um pouco nervosa, mas tudo bem."}]}},
+
+{t:"Le café du coin",pt:"O café da esquina",insp:"O Fabuloso Destino de Amélie Poulain",topic:"Pedir, recomendar e pagar num café",col:"#d6336c",ic:"cup",
+ph:[
+["Une table pour deux, s'il vous plaît.","Uma mesa para dois, por favor.","Ao entrar num café com garçom, espere ser recebido e diga quantas pessoas são."],
+["Je voudrais un café, s'il vous plaît.","Eu queria um café, por favor.","\"Je voudrais\" é a forma educada de pedir. \"Je veux\" (eu quero) soa brusco numa loja."],
+["Un croissant et un jus d'orange.","Um croissant e um suco de laranja.","\"Jus d'orange\": o \"de\" vira \"d'\" antes de vogal."],
+["Qu'est-ce que vous me conseillez ?","O que você me recomenda?","\"Qu'est-ce que\" é a forma mais comum de perguntar \"o que\"."],
+["Pour moi, la même chose.","Para mim, a mesma coisa.","Perfeita quando você não entendeu o cardápio mas gostou do pedido do amigo."],
+["C'est combien ?","Quanto é?","Também: \"Ça fait combien ?\" (quanto dá?)."],
+["L'addition, s'il vous plaît.","A conta, por favor.","Na França o garçom não traz a conta sozinho: você precisa pedir."],
+["Je peux payer par carte ?","Posso pagar com cartão?","\"Par carte\" (com cartão), \"en espèces\" (em dinheiro)."],
+["Sur place ou à emporter ?","Para comer aqui ou para levar?","Pergunta clássica de padaria e fast-food."],
+["Une carafe d'eau, s'il vous plaît.","Uma jarra de água, por favor.","A água da torneira em jarra é de graça em restaurantes franceses."],
+["C'est délicieux !","Está delicioso!","Para elogiar a comida. \"C'est très bon !\" também funciona."],
+["Gardez la monnaie.","Fique com o troco.","\"La monnaie\" aqui é o troco, não a moeda de um país."]],
+w:[["un café","um café (expresso)"],["l'addition","a conta"],["l'eau","a água"],["la carte","o cardápio / o cartão"],["le pain","o pão"],["chaud","quente"],["combien","quanto"],["la monnaie","o troco"]],
+ex:[["Bonjour ! Vous désirez ?","Olá! O que deseja?","Je voudrais un café, s'il vous plaît.","Je suis en retard !","Tournez à droite."],
+["Sur place ou à emporter ?","Para comer aqui ou para levar?","Sur place, merci.","J'ai un frère et une sœur.","Il fait beau."],
+["Ça fait quatre euros cinquante.","Dá quatro euros e cinquenta.","Je peux payer par carte ?","Je parle un peu français.","On va au cinéma ?"],
+["Et pour vous, madame ?","E para a senhora?","Pour moi, la même chose.","Ne quittez pas.","J'ai vingt-cinq ans."]],
+gr:[["Je voudrais","Forma de cortesia do verbo vouloir (querer). Use sempre para pedir: je voudrais un café, je voudrais l'addition."],
+["Artigos","Indefinidos: un (masc.), une (fem.). Definidos: le (masc.), la (fem.), l' (antes de vogal), les (plural). Une table, un croissant, l'addition."],
+["Est-ce que / Qu'est-ce que","Para perguntar \"o que\": qu'est-ce que vous me conseillez ? Para pergunta de sim/não, basta subir a entonação: je peux payer par carte ?"]],
+tela:"No café parisiense, \"un café\" é um expresso pequeno. Quer com leite? Peça \"un crème\". E não estranhe o garçom que demora: ninguém vai te apressar para liberar a mesa.",
+story:{t:"La tarte de Monsieur Albert",d:"Num café de Montmartre, um cliente antigo tem uma opinião forte sobre a sobremesa.",l:[
+{n:"Um café pequeno em Montmartre. Bia entra. Num canto, um senhor faz palavras cruzadas."},
+{s:"Jeanne",f:"Bonjour ! Une table pour une personne ?",p:"Olá! Uma mesa para uma pessoa?"},
+{s:"Bia",f:"Oui, s'il vous plaît.",p:"Sim, por favor."},
+{s:"Jeanne",f:"Installez-vous ici. Vous désirez ?",p:"Sente-se aqui. O que deseja?"},
+{s:"Bia",f:"Je voudrais un café... Qu'est-ce que vous me conseillez ?",p:"Eu queria um café... O que você me recomenda?"},
+{q:"O que Bia pede à garçonete?",o:["Uma recomendação","A conta","Uma mesa para dois"],a:0},
+{s:"Albert",f:"La tarte aux pommes ! Elle est délicieuse ici.",p:"A torta de maçã! Ela é deliciosa aqui."},
+{s:"Jeanne",f:"Monsieur Albert a raison. C'est notre spécialité.",p:"O senhor Albert tem razão. É a nossa especialidade."},
+{pick:["Alors, un café et une tarte aux pommes.","Je cherche le musée.","Il est dix heures et quart."],a:0,s:"Bia",p:"Então, um café e uma torta de maçã."},
+{n:"Quinze minutos depois..."},
+{s:"Bia",f:"Mmm, c'est délicieux ! L'addition, s'il vous plaît.",p:"Hum, está delicioso! A conta, por favor."},
+{s:"Jeanne",f:"Ça fait six euros vingt.",p:"Dá seis euros e vinte."},
+{q:"Quanto Bia vai pagar?",o:["6,20 €","2,60 €","16,20 €"],a:0},
+{s:"Bia",f:"Je peux payer par carte ?",p:"Posso pagar com cartão?"},
+{s:"Jeanne",f:"Bien sûr.",p:"Claro."},
+{s:"Albert",f:"Vous voyez ? Ma tarte, c'est la meilleure de Paris !",p:"Viu? A minha torta é a melhor de Paris!"},
+{q:"O que Albert acha da torta?",o:["Que é a melhor de Paris","Que está salgada demais","Que é cara demais"],a:0}]}},
+
+{t:"L'agence",pt:"A agência",insp:"Dix pour cent (Call My Agent!)",topic:"Telefone, horários e compromissos",col:"#0f8b8d",ic:"phone",
+ph:[
+["Allô, c'est Bia de l'agence.","Alô, é a Bia da agência.","\"Allô\" só se usa ao telefone. Pessoalmente, é bonjour."],
+["Ne quittez pas.","Aguarde na linha.","Literalmente \"não saia\". Frase clássica de recepção e telemarketing."],
+["Elle est en réunion.","Ela está em reunião.","\"Être en réunion\": estar em reunião. Desculpa número 1 de qualquer agência."],
+["Vous pouvez rappeler plus tard ?","Pode ligar de novo mais tarde?","O prefixo re- indica repetição: appeler (ligar), rappeler (ligar de volta)."],
+["Il est quelle heure ?","Que horas são?","Forma falada. A versão mais formal é \"Quelle heure est-il ?\"."],
+["Il est dix heures et quart.","São dez e quinze.","Et quart = e quinze; et demie = e meia; moins le quart = quinze para."],
+["Le rendez-vous est à dix heures et demie.","O compromisso é às dez e meia.","\"Un rendez-vous\" pode ser reunião, consulta médica ou encontro romântico."],
+["Je suis en retard !","Estou atrasado!","Ao contrário: \"je suis en avance\" (estou adiantado), \"je suis à l'heure\" (estou no horário)."],
+["C'est urgent.","É urgente.","Diga com calma; na França, gritar \"urgent\" raramente acelera as coisas."],
+["Je vous envoie un mail.","Vou mandar um e-mail para você.","Os franceses usam o presente para ações imediatas. \"Un mail\" é o mais comum no dia a dia."],
+["Pas de souci.","Sem problema.","Muito usado no trabalho, no lugar de \"pas de problème\"."],
+["On se voit demain ?","A gente se vê amanhã?","\"On\" é o \"a gente\" do francês: super comum na fala."]],
+w:[["le téléphone","o telefone"],["la réunion","a reunião"],["l'heure","a hora"],["le bureau","o escritório"],["aujourd'hui","hoje"],["maintenant","agora"],["plus tard","mais tarde"],["le mail","o e-mail"]],
+ex:[["Je peux parler à Mathilde ?","Posso falar com a Mathilde?","Ne quittez pas.","Bon appétit !","Il fait beau."],
+["Il est quelle heure ?","Que horas são?","Il est dix heures et quart.","J'habite à Paris.","Je ne mange pas de viande."],
+["Désolé, je suis en retard !","Desculpa, estou atrasado!","Pas de souci.","Un croissant, s'il vous plaît.","Tournez à gauche."],
+["Mathilde est là ?","A Mathilde está aí?","Non, elle est en réunion.","Oui, j'ai soif.","C'est délicieux !"]],
+gr:[["Dizer as horas","Il est + número + heure(s): il est une heure, il est dix heures. Minutos depois: et quart (15), et demie (30). Em horários oficiais usa-se 24h: à vingt heures (20h)."],
+["Negação","Ne + verbo + pas: ne quittez pas, je ne comprends pas. Antes de vogal, ne vira n': je n'aime pas."],
+["On = a gente","\"On\" usa o verbo como il/elle: on se voit, on va. Na fala, substitui quase sempre o \"nous\"."]],
+tela:"Em séries sobre agentes de atores, o telefone nunca para de tocar. Na vida real, \"Ne quittez pas\" e \"Elle est en réunion\" são as frases que você mais vai ouvir ao ligar para qualquer escritório francês.",
+story:{t:"Une star au téléphone",d:"Estágio numa agência de atores: uma estrela furiosa liga e a agente sumiu.",l:[
+{n:"Agência Étoile, 10h10. O telefone toca. Mathilde, a agente, está trancada numa sala."},
+{s:"Bia",f:"Allô, agence Étoile, bonjour !",p:"Alô, agência Étoile, bom dia!"},
+{s:"Sophie",f:"Bonjour, c'est Sophie Marchand. Je voudrais parler à Mathilde.",p:"Olá, é a Sophie Marchand. Gostaria de falar com a Mathilde."},
+{q:"Quem está ligando?",o:["Sophie Marchand","Mathilde","Margaux"],a:0},
+{s:"Bia",f:"Ne quittez pas...",p:"Aguarde na linha..."},
+{s:"Bia",f:"Désolée, elle est en réunion.",p:"Desculpe, ela está em reunião."},
+{s:"Sophie",f:"Encore ? C'est urgent ! Mon tournage est demain !",p:"De novo? É urgente! Minha filmagem é amanhã!"},
+{q:"Por que a ligação é urgente?",o:["A filmagem de Sophie é amanhã","Sophie perdeu o celular","Sophie está atrasada para um café"],a:0},
+{pick:["Elle vous rappelle dans dix minutes.","Bon appétit !","J'ai vingt-cinq ans."],a:0,s:"Bia",p:"Ela retorna a ligação em dez minutos."},
+{s:"Sophie",f:"Dix minutes ? D'accord. Merci !",p:"Dez minutos? Tá bom. Obrigada!"},
+{n:"A porta abre. Mathilde sai correndo da reunião."},
+{s:"Mathilde",f:"Bia ! Il est quelle heure ?",p:"Bia! Que horas são?"},
+{s:"Bia",f:"Il est dix heures et quart.",p:"São dez e quinze."},
+{s:"Mathilde",f:"Oh non, je suis en retard ! Le rendez-vous est à dix heures et demie !",p:"Ah não, estou atrasada! O compromisso é às dez e meia!"},
+{q:"A que horas é o compromisso de Mathilde?",o:["10h30","10h15","11h"],a:0},
+{s:"Bia",f:"Et Sophie Marchand a appelé. C'est urgent !",p:"E a Sophie Marchand ligou. É urgente!"},
+{s:"Mathilde",f:"Pas de souci. Je l'appelle dans le taxi !",p:"Sem problema. Eu ligo pra ela no táxi!"}]}},
+
+{t:"Le carnet secret",pt:"O caderno secreto",insp:"Lupin",topic:"Pedir direções e andar de metrô",col:"#3b3f8f",ic:"hat",
+ph:[
+["Excusez-moi, où est la station de métro ?","Com licença, onde fica a estação de metrô?","\"Excusez-moi\" para chamar a atenção de alguém. \"Où est...?\" = onde fica...?"],
+["C'est tout droit.","É sempre em frente.","Cuidado: \"tout droit\" (em frente) e \"à droite\" (à direita) soam parecidos."],
+["Tournez à gauche.","Vire à esquerda.","Imperativo formal: tournez, prenez, continuez."],
+["Tournez à droite.","Vire à direita.","Droite (direita) termina com som de \"t\"; droit (reto) não."],
+["C'est loin d'ici ?","É longe daqui?","O contrário: \"c'est près d'ici\" (é perto daqui)."],
+["C'est à cinq minutes à pied.","Fica a cinco minutos a pé.","À pied (a pé), en métro, en bus, en taxi."],
+["Je cherche le musée.","Estou procurando o museu.","Chercher = procurar. Não existe \"estar procurando\" separado: je cherche já cobre."],
+["Un ticket, s'il vous plaît.","Um bilhete, por favor.","Hoje em Paris muita gente usa cartão recarregável, mas a frase continua útil."],
+["Le prochain train est dans deux minutes.","O próximo trem é daqui a dois minutos.","\"Dans\" + tempo = daqui a: dans deux minutes, dans une heure."],
+["Je descends à la prochaine.","Eu desço na próxima.","\"La prochaine\" subentende \"station\". Útil para pedir passagem no vagão lotado."],
+["Vite, on y va !","Rápido, vamos!","\"On y va\" = vamos (lá). Uma das expressões mais usadas no francês falado."],
+["Il est parti par là.","Ele foi por ali.","\"Par là\" = por ali. \"Par ici\" = por aqui."]],
+w:[["la rue","a rua"],["la gare","a estação de trem"],["le métro","o metrô"],["à gauche","à esquerda"],["à droite","à direita"],["tout droit","em frente"],["loin","longe"],["près","perto"]],
+ex:[["Je peux vous aider ?","Posso ajudar?","Oui, je cherche le musée.","Pour moi, la même chose.","C'est trop salé."],
+["Excusez-moi, où est la station de métro ?","Com licença, onde fica a estação de metrô?","C'est tout droit.","J'ai faim.","Enchantée."],
+["C'est loin ?","É longe?","Non, c'est à cinq minutes à pied.","Elle est en réunion.","J'adore le jazz."],
+["Le train arrive ! On le prend ?","O trem está chegando! Vamos pegar?","Vite, on y va !","Bonne soirée !","C'est combien ?"]],
+gr:[["Imperativo","Para dar direções usa-se o imperativo com vous: tournez, prenez la ligne 1, continuez tout droit. É só o verbo, sem o pronome."],
+["À, au, aux","À + le = au (au musée), à + la = à la (à la gare), à + les = aux. Com cidade: à Paris."],
+["Dans + tempo","Para \"daqui a\": dans deux minutes. Para \"há\" (passado): il y a deux minutes."]],
+tela:"Séries de assalto em Paris adoram perseguições pelo metrô e pelos corredores do Louvre. Na vida real, \"la correspondance\" (baldeação) e \"la prochaine\" (a próxima estação) são palavras que você ouve todo dia.",
+story:{t:"L'homme au chapeau",d:"No metrô, um homem elegante deixa cair um caderno. Bia decide devolver.",l:[
+{n:"Linha 1 do metrô. Um homem de chapéu desce às pressas e deixa cair um caderno de couro."},
+{s:"Bia",f:"Monsieur ! Monsieur ! Votre carnet !",p:"Senhor! Senhor! Seu caderno!"},
+{n:"O homem não ouve. Ele sai na estação Louvre. Bia sai atrás."},
+{s:"Bia",f:"Excusez-moi, vous avez vu un homme avec un chapeau ?",p:"Com licença, o senhor viu um homem de chapéu?"},
+{s:"Agent",f:"Oui, il est parti par là. Tout droit, puis à gauche.",p:"Sim, ele foi por ali. Em frente, depois à esquerda."},
+{q:"Para onde foi o homem?",o:["Em frente, depois à esquerda","À direita, depois em frente","Voltou para o metrô"],a:0},
+{s:"Bia",f:"C'est loin d'ici ?",p:"É longe daqui?"},
+{s:"Agent",f:"Non, c'est à deux minutes à pied.",p:"Não, fica a dois minutos a pé."},
+{n:"Bia encontra o homem diante da pirâmide do museu."},
+{s:"Hugo",f:"Ah, mon carnet ! Merci, mademoiselle. Je m'appelle Hugo.",p:"Ah, meu caderno! Obrigado, senhorita. Meu nome é Hugo."},
+{pick:["Enchantée. Je m'appelle Bia.","C'est trop salé.","Il pleut encore !"],a:0,s:"Bia",p:"Prazer. Meu nome é Bia."},
+{s:"Hugo",f:"Vous savez, ce carnet est très précieux.",p:"Sabe, esse caderno é muito precioso."},
+{s:"Bia",f:"Pourquoi ?",p:"Por quê?"},
+{s:"Hugo",f:"C'est un secret... Bonne journée, Bia !",p:"É um segredo... Tenha um bom dia, Bia!"},
+{q:"O que Hugo diz sobre o caderno?",o:["Que é precioso e secreto","Que não é dele","Que está vazio"],a:0},
+{n:"Hugo some na multidão. Bia olha a própria bolsa: a carteira dela não está mais lá..."}]}},
+
+{t:"Amis improbables",pt:"Amigos improváveis",insp:"Intocáveis (Intouchables)",topic:"Família, idade, gostos e fim de semana",col:"#e0661b",ic:"note",
+ph:[
+["J'aime beaucoup la musique.","Eu gosto muito de música.","Aimer = gostar e amar. \"J'aime beaucoup\" = gosto muito. Note o artigo: la musique."],
+["Je n'aime pas ça.","Eu não gosto disso.","\"Ça\" (isso) é a palavra curinga do francês falado."],
+["Tu aimes danser ?","Você gosta de dançar?","Aimer + verbo no infinitivo, sem \"de\": aimer danser, aimer lire."],
+["J'ai un frère et une sœur.","Eu tenho um irmão e uma irmã.","Sœur tem o \"œ\", pronunciado como o \"eu\" de \"deux\" aberto."],
+["Tu as des enfants ?","Você tem filhos?","\"Les enfants\" = os filhos / as crianças."],
+["Ma mère est très drôle.","Minha mãe é muito engraçada.","Drôle = engraçado. \"C'est drôle\" = que engraçado."],
+["Qu'est-ce que tu fais le week-end ?","O que você faz no fim de semana?","\"Le week-end\" é usado assim mesmo, com hífen, na França."],
+["Je préfère le jazz.","Eu prefiro jazz.","Gostos sempre levam artigo: le jazz, la musique classique, le cinéma."],
+["C'est génial !","Que demais!","Também: c'est super, c'est trop bien (jovem)."],
+["Ça me fait rire.","Isso me faz rir.","Faire rire = fazer rir. \"Tu me fais rire\" = você me faz rir."],
+["Tu as quel âge ?","Quantos anos você tem?","Idade usa o verbo avoir (ter), como em português. Nunca \"je suis 25\"."],
+["J'ai vingt-cinq ans.","Eu tenho vinte e cinco anos.","Sempre diga \"ans\" depois do número: j'ai trente ans."]],
+w:[["la famille","a família"],["le frère","o irmão"],["la sœur","a irmã"],["la mère","a mãe"],["le père","o pai"],["drôle","engraçado"],["aimer","gostar / amar"],["le week-end","o fim de semana"]],
+ex:[["Tu as quel âge ?","Quantos anos você tem?","J'ai vingt-cinq ans.","Je suis en retard !","C'est tout droit."],
+["Tu aimes le rock ?","Você gosta de rock?","Non, je préfère le jazz.","L'addition, s'il vous plaît.","Il pleut encore !"],
+["Tu as des frères et sœurs ?","Você tem irmãos?","Oui, j'ai un frère et une sœur.","Je descends à la prochaine.","Ne quittez pas."],
+["Écoute cette chanson !","Escuta essa música!","C'est génial !","Une carafe d'eau.","Tournez à droite."]],
+gr:[["Avoir (ter)","j'ai, tu as, il/elle a, on a. Usado para idade (j'ai 25 ans), família (j'ai un frère) e sensações (j'ai faim)."],
+["Aimer, adorer, préférer","Sempre com artigo definido: j'aime le cinéma, j'adore la musique, je préfère le jazz. Com verbo: j'aime danser."],
+["Possessivos","mon (masc.), ma (fem.), mes (plural): mon frère, ma mère, mes enfants. Antes de vogal usa-se mon mesmo no feminino: mon amie."]],
+tela:"Em filmes de amizade improvável, o humor nasce do choque de registros: de um lado o \"vous\" formal e a música clássica, do outro o \"tu\", as gírias e o funk. Prestar atenção em quem usa tu ou vous conta muito sobre a relação.",
+story:{t:"Le funk et Vivaldi",d:"Um jovem cuidador começa a trabalhar para um senhor rico e muito sério.",l:[
+{n:"Uma mansão em Paris. Malik, 25 anos, chega para a entrevista como cuidador do senhor Bertrand."},
+{s:"Bertrand",f:"Vous êtes Malik ? Vous avez quel âge ?",p:"Você é o Malik? Quantos anos você tem?"},
+{s:"Malik",f:"J'ai vingt-cinq ans, monsieur.",p:"Tenho vinte e cinco anos, senhor."},
+{s:"Bertrand",f:"Vous aimez la musique classique ?",p:"Você gosta de música clássica?"},
+{s:"Malik",f:"Euh... non, je n'aime pas ça. Je préfère le funk !",p:"Hã... não, não gosto disso. Prefiro funk!"},
+{q:"Que música Malik prefere?",o:["Funk","Música clássica","Jazz"],a:0},
+{s:"Bertrand",f:"Le funk ? Qu'est-ce que c'est ?",p:"Funk? O que é isso?"},
+{s:"Malik",f:"Écoutez ça !",p:"Escuta isso!"},
+{n:"Malik põe uma música no celular. Depois de alguns segundos, Bertrand começa a rir."},
+{s:"Bertrand",f:"Ha ha ! Ça me fait rire !",p:"Ha ha! Isso me faz rir!"},
+{pick:["C'est génial, non ?","L'addition, s'il vous plaît.","Je descends à la prochaine."],a:0,s:"Malik",p:"É demais, né?"},
+{s:"Bertrand",f:"Et vous avez une famille, Malik ?",p:"E você tem família, Malik?"},
+{s:"Malik",f:"Oui, j'ai un frère et une sœur. Et ma mère est très drôle.",p:"Sim, tenho um irmão e uma irmã. E minha mãe é muito engraçada."},
+{q:"Quem é muito engraçada?",o:["A mãe de Malik","A irmã de Bertrand","A cuidadora anterior"],a:0},
+{s:"Malik",f:"Et vous, qu'est-ce que vous faites le week-end ?",p:"E o senhor, o que faz no fim de semana?"},
+{s:"Bertrand",f:"Le week-end ? J'écoute Vivaldi. Seul.",p:"No fim de semana? Escuto Vivaldi. Sozinho."},
+{s:"Malik",f:"Alors ce week-end, on danse !",p:"Então neste fim de semana a gente dança!"},
+{s:"Bertrand",f:"Moi ? ... Pourquoi pas !",p:"Eu? ... Por que não!"}]}},
+
+{t:"Au marché",pt:"Na feira",insp:"Ratatouille e filmes de cozinha francesa",topic:"Comprar comida, fome, sede e cozinhar",col:"#c2412d",ic:"pot",
+ph:[
+["Je voudrais un kilo de tomates.","Eu queria um quilo de tomates.","Quantidade + de: un kilo de, un peu de, beaucoup de. Sem artigo depois do de."],
+["C'est frais ?","Está fresco?","Frais (masc.), fraîche (fem.): des tomates fraîches."],
+["Et avec ceci ?","E mais alguma coisa?","O feirante vai repetir isso até você dizer \"C'est tout\"."],
+["C'est tout, merci.","É só isso, obrigado.","Encerra a compra. Também: \"Ça sera tout\"."],
+["J'ai faim.","Estou com fome.","Fome e sede usam avoir: j'ai faim, j'ai soif. Nunca \"je suis faim\"."],
+["J'ai soif.","Estou com sede.","\"J'ai très soif\" = estou com muita sede."],
+["Qu'est-ce qu'on mange ce soir ?","O que a gente come hoje à noite?","\"Ce soir\" = hoje à noite. \"On\" = a gente."],
+["Il faut du sel.","Precisa de sal.","\"Il faut\" = é preciso. \"Du\" = de + le, partitivo: uma quantidade de sal."],
+["Goûte ça !","Prova isso!","Goûter = provar (comida). \"Le goûter\" é o lanche da tarde das crianças."],
+["C'est trop salé.","Está salgado demais.","Trop = demais. \"C'est trop sucré\" = doce demais."],
+["Je ne mange pas de viande.","Eu não como carne.","Na negação, du/de la/des viram \"de\": je mange de la viande, je ne mange pas de viande."],
+["Bon appétit !","Bom apetite!","Dito antes de começar a comer, à mesa ou até ao passar por alguém almoçando."]],
+w:[["le marché","a feira"],["la viande","a carne"],["le poisson","o peixe"],["les légumes","os legumes"],["le sel","o sal"],["le fromage","o queijo"],["la tomate","o tomate"],["le dîner","o jantar"]],
+ex:[["Et avec ceci ?","E mais alguma coisa?","C'est tout, merci.","Il est quelle heure ?","Tournez à gauche."],
+["Tu veux un sandwich au jambon ?","Quer um sanduíche de presunto?","Non merci, je ne mange pas de viande.","Elle est en réunion.","J'habite à Paris."],
+["Le dîner est prêt !","O jantar está pronto!","Super ! Bon appétit !","Vous pouvez rappeler plus tard ?","Le prochain train est dans deux minutes."],
+["Tu veux de l'eau ?","Quer água?","Oui, j'ai soif.","Je cherche le musée.","À demain !"]],
+gr:[["Avoir faim, avoir soif","Sensações do corpo usam avoir: j'ai faim, j'ai soif, j'ai froid, j'ai chaud. É como o \"estar com\" do português."],
+["Partitivo","Para quantidade indefinida: du (masc.), de la (fem.), de l' (vogal), des (plural). Il faut du sel, je mange de la salade."],
+["Pas de","Na negação, o partitivo vira \"de\": je ne mange pas de viande, il n'y a pas de sel."]],
+tela:"Filmes de cozinha francesa sempre passam pelo \"marché\": o chef apertando tomates, o feirante perguntando \"Et avec ceci ?\". Nas feiras de bairro de Paris, conversar com o vendedor faz parte da compra.",
+story:{t:"Trop salé ?",d:"Bia acompanha uma chef exigente numa feira de bairro e depois na cozinha.",l:[
+{n:"Sábado de manhã. Odile, chef de um pequeno bistrô, leva Bia à feira."},
+{s:"Odile",f:"Allez, Bia, on va au marché !",p:"Vamos, Bia, vamos à feira!"},
+{s:"Vendeur",f:"Bonjour mesdames ! Qu'est-ce que je vous sers ?",p:"Bom dia, senhoras! O que vão querer?"},
+{s:"Odile",f:"Je voudrais un kilo de tomates. Elles sont fraîches ?",p:"Eu queria um quilo de tomates. Estão frescos?"},
+{s:"Vendeur",f:"Très fraîches ! Et avec ceci ?",p:"Fresquíssimos! E mais alguma coisa?"},
+{q:"O que Odile compra primeiro?",o:["Um quilo de tomates","Um queijo","Um peixe"],a:0},
+{s:"Odile",f:"Des courgettes et des aubergines.",p:"Abobrinhas e berinjelas."},
+{s:"Vendeur",f:"Voilà. Ça fait douze euros.",p:"Aqui está. Dá doze euros."},
+{pick:["C'est tout, merci.","Ne quittez pas.","Tournez à droite."],a:0,s:"Odile",p:"É só isso, obrigada."},
+{n:"De volta ao bistrô. Odile prepara um ratatouille e oferece uma colher a Bia."},
+{s:"Odile",f:"Goûte ça, Bia.",p:"Prova isso, Bia."},
+{s:"Bia",f:"Mmm... c'est un peu trop salé.",p:"Hum... está um pouco salgado demais."},
+{s:"Odile",f:"Trop salé ?! ... Tu as raison. Merci !",p:"Salgado demais?! ... Você tem razão. Obrigada!"},
+{q:"O que Bia achou do prato?",o:["Um pouco salgado demais","Doce demais","Perfeito"],a:0},
+{s:"Odile",f:"Bon, j'ai faim. Qu'est-ce qu'on mange ce soir ?",p:"Bom, estou com fome. O que a gente come hoje à noite?"},
+{s:"Bia",f:"Le ratatouille, bien sûr ! Bon appétit !",p:"O ratatouille, claro! Bom apetite!"}]}},
+
+{t:"Bienvenue dans le Nord",pt:"Bem-vinda ao Norte",insp:"A Riviera Não é Aqui (Bienvenue chez les Ch'tis)",topic:"Clima, origem, sentimentos e conversa fiada",col:"#2f6db0",ic:"cloud",
+ph:[
+["Il fait froid aujourd'hui.","Está frio hoje.","Clima usa \"il fait\": il fait froid, il fait chaud, il fait beau."],
+["Il pleut encore !","Está chovendo de novo!","Encore = de novo / ainda. Il pleut = chove, está chovendo."],
+["Il fait beau.","O tempo está bom.","Literalmente \"faz bonito\": sol, céu limpo."],
+["Je suis fatigué.","Estou cansado.","Feminino: fatiguée (mesma pronúncia)."],
+["Je suis content d'être ici.","Estou feliz de estar aqui.","Feminino: contente. Content é mais \"satisfeito\" do dia a dia do que heureux (feliz, mais profundo)."],
+["Tu viens d'où ?","De onde você é?","Literalmente \"você vem de onde?\". Forma falada e informal."],
+["Je viens de São Paulo.","Sou de São Paulo.","Venir de + cidade: je viens de Rio, je viens de Lyon."],
+["C'est la première fois que je viens ici.","É a primeira vez que venho aqui.","Estrutura útil: c'est la première fois que + frase."],
+["Les gens sont très sympas.","As pessoas são muito simpáticas.","Sympa vem de sympathique e é usado o tempo todo."],
+["Il y a beaucoup de monde.","Tem muita gente.","\"Il y a\" = há / tem. \"Du monde\" aqui é gente, não o mundo."],
+["Ça te dit, une balade ?","Que tal um passeio?","\"Ça te dit ?\" = topa? Te interessa? Convite informal."],
+["Bien sûr !","Claro!","Também: évidemment, carrément (bem informal)."]],
+w:[["la pluie","a chuva"],["le soleil","o sol"],["froid","frio"],["chaud","quente"],["le temps","o tempo (clima)"],["sympa","simpático"],["la ville","a cidade"],["ici","aqui"]],
+ex:[["Tu viens d'où ?","De onde você é?","Je viens de São Paulo.","Je ne mange pas de viande.","Elle est en réunion."],
+["Quel temps il fait ?","Como está o tempo?","Il fait beau !","Je voudrais l'addition.","J'ai un frère."],
+["Ça va ? Tu as l'air fatigué.","Tudo bem? Você parece cansado.","Oui, je suis fatigué.","Tournez à droite.","C'est combien ?"],
+["Ça te dit, une balade ?","Que tal um passeio?","Bien sûr !","Ne quittez pas.","Il y a beaucoup de sel."]],
+gr:[["Il fait + clima","il fait beau, froid, chaud, gris. Verbos próprios para fenômenos: il pleut (chove), il neige (neva)."],
+["Venir de","je viens, tu viens, il vient. \"Je viens de São Paulo\" = sou de São Paulo. Pergunta informal: tu viens d'où ?"],
+["Il y a","Equivale ao \"tem/há\": il y a beaucoup de monde, il y a un café ici. Na fala vira \"y a\"."]],
+tela:"Comédias sobre o Norte da França brincam com o clichê de frio, chuva e sotaque \"ch'ti\" difícil. A lição de fundo é a hospitalidade: \"les gens sont très sympas\" é um elogio que abre portas em qualquer região.",
+story:{t:"Il pleut, et alors ?",d:"Bia é transferida para uma cidadezinha do Norte e chega debaixo de chuva.",l:[
+{n:"Uma cidadezinha no Norte da França. Chove. Bia entra numa padaria para se esquentar."},
+{s:"Nadia",f:"Bonjour ! Vous n'êtes pas d'ici, vous !",p:"Bom dia! Você não é daqui, hein!"},
+{s:"Bia",f:"Non, je viens de São Paulo. C'est la première fois que je viens ici.",p:"Não, sou de São Paulo. É a primeira vez que venho aqui."},
+{s:"Nadia",f:"Bienvenue ! Il pleut, hein ?",p:"Bem-vinda! Tá chovendo, né?"},
+{s:"Bia",f:"Oui, il pleut encore ! Et il fait froid...",p:"Sim, está chovendo de novo! E está frio..."},
+{q:"Como está o tempo?",o:["Chuvoso e frio","Quente e com sol","Nevando"],a:0},
+{s:"Nadia",f:"Ici, il pleut souvent. Mais les gens sont très sympas !",p:"Aqui chove muito. Mas as pessoas são muito simpáticas!"},
+{s:"Bia",f:"C'est vrai, tout le monde est gentil. Je suis contente d'être ici.",p:"É verdade, todo mundo é gentil. Estou feliz de estar aqui."},
+{q:"O que Nadia diz sobre as pessoas da cidade?",o:["Que são muito simpáticas","Que são frias como o tempo","Que falam inglês"],a:0},
+{s:"Nadia",f:"Tenez, un café, c'est offert !",p:"Tome, um café, é por conta da casa!"},
+{s:"Nadia",f:"Et demain, ça vous dit, une balade ? Il va faire beau !",p:"E amanhã, que tal um passeio? Vai fazer tempo bom!"},
+{pick:["Bien sûr ! Avec plaisir.","Je vous envoie un mail.","Sur place ou à emporter ?"],a:0,s:"Bia",p:"Claro! Com prazer."},
+{q:"O que Nadia propõe?",o:["Um passeio amanhã","Um emprego na padaria","Uma aula de francês"],a:0},
+{n:"No dia seguinte... continua chovendo. Nadia e Bia riem e passeiam assim mesmo."}]}},
+
+{t:"Rendez-vous au cinéma",pt:"Encontro no cinema",insp:"Comédias românticas francesas",topic:"Convidar, marcar encontro e comentar um filme",col:"#8a2be2",ic:"ticket",
+ph:[
+["Tu es libre ce soir ?","Você está livre hoje à noite?","Libre = livre, disponível. Também: \"Tu fais quoi ce soir ?\" (o que vai fazer hoje à noite?)."],
+["On va au cinéma ?","Vamos ao cinema?","Com entonação de pergunta, \"on va...\" vira um convite."],
+["Ça te dit d'aller boire un verre ?","Topa ir tomar alguma coisa?","\"Boire un verre\" = tomar um drink/algo. O convite casual mais francês que existe."],
+["Avec plaisir !","Com prazer!","Resposta simpática e educada para qualquer convite."],
+["Désolée, je ne peux pas.","Desculpa, não posso.","Homem escreve désolé. Para suavizar: \"Une autre fois ?\" (outra hora?)."],
+["On se retrouve où ?","Onde a gente se encontra?","Se retrouver = se encontrar (combinado)."],
+["Devant le cinéma, à vingt heures.","Na frente do cinema, às oito da noite.","Devant = na frente de. Marcar horário em 24h é normal: vingt heures = 20h."],
+["Je t'attends.","Estou te esperando.","Attendre = esperar. Falso amigo: não é \"atender\"."],
+["Le film commence à quelle heure ?","O filme começa a que horas?","\"À quelle heure\" = a que horas."],
+["J'ai adoré le film !","Adorei o filme!","Passado composto: avoir + particípio. J'ai adoré, j'ai aimé, j'ai vu."],
+["C'était une super soirée.","Foi uma noite ótima.","\"C'était\" = foi / era. Soirée = a noite (o evento), não a hora."],
+["On s'écrit ?","A gente se fala?","Literalmente \"a gente se escreve?\": trocar mensagens."]],
+w:[["le cinéma","o cinema"],["le film","o filme"],["ce soir","hoje à noite"],["la soirée","a noite / a festa"],["libre","livre"],["devant","na frente de"],["un verre","um copo / um drink"],["attendre","esperar"]],
+ex:[["Tu es libre ce soir ?","Você está livre hoje à noite?","Désolée, je ne peux pas. Une autre fois ?","Il fait froid aujourd'hui.","Je cherche le musée."],
+["On se retrouve où ?","Onde a gente se encontra?","Devant le cinéma, à vingt heures.","C'est trop salé.","J'ai un frère et une sœur."],
+["Ça te dit d'aller boire un verre ?","Topa ir tomar alguma coisa?","Avec plaisir !","Elle est en réunion.","Un ticket, s'il vous plaît."],
+["Tu as aimé le film ?","Você gostou do filme?","Oui, j'ai adoré le film !","Je descends à la prochaine.","Pour moi, la même chose."]],
+gr:[["On + verbo = convite","On va au cinéma ? On se voit demain ? Com entonação de pergunta, vira proposta."],
+["Futuro próximo","aller + infinitivo: on va voir un film (vamos ver um filme), je vais boire un verre. Igual ao \"vou + verbo\" do português."],
+["Passado composto (primeiro contato)","avoir + particípio: j'ai adoré, j'ai vu, j'ai mangé. \"C'était\" descreve como foi: c'était génial."]],
+tela:"Nas comédias românticas francesas, tudo começa com \"boire un verre\": um convite leve, sem compromisso. E sair para o cinema ainda é programa clássico. Paris tem dezenas de salas que passam filmes antigos.",
+story:{t:"Un vieux film",d:"Théo, o vizinho de Bia, finalmente cria coragem para chamá-la para sair.",l:[
+{n:"Sexta-feira, no corredor do prédio. Théo, o vizinho do terceiro andar, encontra Bia."},
+{s:"Théo",f:"Salut, Bia ! Tu es libre ce soir ?",p:"Oi, Bia! Você está livre hoje à noite?"},
+{s:"Bia",f:"Ce soir ? Oui, pourquoi ?",p:"Hoje à noite? Sim, por quê?"},
+{s:"Théo",f:"On va au cinéma ? Il y a un vieux film de Truffaut.",p:"Vamos ao cinema? Tem um filme antigo do Truffaut."},
+{pick:["Avec plaisir !","Il est dix heures et quart.","C'est trop salé."],a:0,s:"Bia",p:"Com prazer!"},
+{s:"Bia",f:"Le film commence à quelle heure ?",p:"O filme começa a que horas?"},
+{s:"Théo",f:"À vingt heures trente. On se retrouve où ?",p:"Às oito e meia da noite. Onde a gente se encontra?"},
+{s:"Bia",f:"Devant le cinéma, à vingt heures ?",p:"Na frente do cinema, às oito?"},
+{s:"Théo",f:"Parfait. Je t'attends !",p:"Perfeito. Te espero!"},
+{q:"Onde e quando eles vão se encontrar?",o:["Na frente do cinema, às 20h","No café, às 20h30","No metrô, às 19h"],a:0},
+{n:"Depois do filme, na calçada..."},
+{s:"Bia",f:"J'ai adoré le film ! C'était une super soirée.",p:"Adorei o filme! Foi uma noite ótima."},
+{s:"Théo",f:"Moi aussi. Ça te dit d'aller boire un verre, un autre jour ?",p:"Eu também. Topa ir tomar alguma coisa outro dia?"},
+{s:"Bia",f:"Bien sûr ! On s'écrit ?",p:"Claro! A gente se fala?"},
+{q:"O que Bia achou da noite?",o:["Adorou","Achou o filme chato","Chegou atrasada e perdeu o filme"],a:0},
+{s:"Théo",f:"On s'écrit. Bonne nuit, Bia !",p:"A gente se fala. Boa noite, Bia!"}]}}
+];
+const NEXT=[
+["Seção 2 · Explorador (A1)",["Le casse du siècle (rotina e verbos do dia a dia)","Chez le médecin (saúde e corpo)","Le bureau des légendes (descrever pessoas)","La colocation (casa e tarefas)"]],
+["Seção 3 · Viajante (A2)",["Road trip en Provence","Le mariage (passado composto)","Le marché de Noël","La fac (estudos e planos)"]],
+["Seção 4 · Conversador (A2)",["Débats à la télé (opinar)","Souvenirs d'enfance (imperfeito)","Le restaurant étoilé","Polar à Marseille"]]];
+
+UNITS.push(
+{t:"La vie d'un agent",pt:"A vida de um agente",insp:"Le Bureau des légendes",topic:"Rotina diária, horários e frequência",col:"#1d4e89",ic:"spy",
+ph:[
+["Je me lève à sept heures.","Eu me levanto às sete horas.","Verbo pronominal: je me lève, tu te lèves, il se lève. O pronome vem antes do verbo."],
+["Je prends une douche.","Eu tomo banho.","Em francês se \"pega\" o banho: prendre une douche. Prendre: je prends, tu prends, il prend."],
+["Je prends le petit-déjeuner.","Eu tomo café da manhã.","Le petit-déjeuner (manhã), le déjeuner (almoço), le dîner (jantar). Na fala: le petit-déj."],
+["Je pars au travail à huit heures.","Eu saio para o trabalho às oito.","Partir = sair, ir embora: je pars, tu pars, il part."],
+["Je travaille de neuf heures à dix-huit heures.","Eu trabalho das nove às dezoito.","De ... à ... = das ... às ... Horários de trabalho quase sempre em 24h."],
+["D'habitude, je déjeune vers midi.","Normalmente, eu almoço por volta do meio-dia.","Vers = por volta de. D'habitude = normalmente, de costume."],
+["Je rentre à la maison le soir.","Eu volto para casa à noite.","Rentrer = voltar (para casa). \"À la maison\" ou \"chez moi\"."],
+["Je me couche tard.","Eu vou dormir tarde.","Se coucher = deitar-se para dormir. O contrário de tard é tôt (cedo)."],
+["Tous les jours, c'est pareil.","Todo dia é igual.","Pareil = igual, a mesma coisa. Muito usado na fala: \"c'est pareil\"."],
+["Le lundi, je fais du sport.","Às segundas, eu faço esporte.","Com artigo, o dia vira hábito: le lundi = toda segunda. Sem artigo, lundi = esta segunda."],
+["Tu te lèves à quelle heure ?","A que horas você se levanta?","Na pergunta informal, a ordem fica igual à da afirmação, só muda a entonação."],
+["Je suis toujours pressé.","Estou sempre com pressa.","Feminino: pressée. Toujours = sempre (e também \"ainda\")."]],
+w:[["le matin","a manhã"],["le soir","a noite (início)"],["midi","meio-dia"],["toujours","sempre"],["souvent","frequentemente"],["jamais","nunca"],["tôt","cedo"],["tard","tarde"]],
+ex:[["Tu te lèves à quelle heure ?","A que horas você se levanta?","Je me lève à sept heures.","C'est trop salé.","Une carafe d'eau."],
+["Tu fais quoi le lundi ?","O que você faz às segundas?","Le lundi, je fais du sport.","Je suis brésilienne.","Ne quittez pas."],
+["Tu rentres à quelle heure ce soir ?","A que horas você volta hoje à noite?","Vers vingt heures, comme d'habitude.","J'ai un frère.","Tournez à gauche."],
+["Ta journée, c'est comment ?","Como é o seu dia?","Tous les jours, c'est pareil.","Gardez la monnaie.","Bon appétit !"]],
+gr:[["Verbos pronominais","Se lever, se coucher, se doucher: je me lève, tu te lèves, il/elle se lève, on se lève. Antes de vogal: je m'habille."],
+["Prendre","je prends, tu prends, il prend, on prend. Serve para comida (prendre un café), transporte (prendre le métro) e banho (prendre une douche)."],
+["Frequência","toujours (sempre), souvent (muitas vezes), parfois (às vezes), ne ... jamais (nunca): je ne me lève jamais tôt."]],
+tela:"Em séries de espionagem francesas, a rotina banal é o disfarce: o agente que se levanta às sete e pega o metrô como todo mundo. Na vida real, descrever a rotina é o primeiro assunto de qualquer conversa nova.",
+story:{t:"Une vie normale",d:"Num escritório sem placa, uma agente prepara a identidade falsa de um espião.",l:[
+{n:"Paris, um escritório sem placa na porta. Claire prepara Karim para uma missão com identidade falsa."},
+{s:"Claire",f:"Ta nouvelle vie : Marc Duval, professeur de maths.",p:"Sua nova vida: Marc Duval, professor de matemática."},
+{s:"Karim",f:"D'accord. Et Marc, il se lève à quelle heure ?",p:"Certo. E o Marc, ele se levanta a que horas?"},
+{s:"Claire",f:"À six heures et demie. Il prend un café, pas de petit-déjeuner.",p:"Às seis e meia. Ele toma um café, sem café da manhã."},
+{q:"O que Marc faz de manhã?",o:["Toma só um café","Faz esporte","Dorme até tarde"],a:0},
+{s:"Claire",f:"Il part au travail à sept heures et quart, en bus.",p:"Ele sai para o trabalho às sete e quinze, de ônibus."},
+{s:"Karim",f:"Et le soir ?",p:"E à noite?"},
+{s:"Claire",f:"Il rentre à la maison vers dix-neuf heures. Le mardi, il fait du sport.",p:"Ele volta para casa por volta das dezenove. Às terças, faz esporte."},
+{q:"O que Marc faz às terças?",o:["Esporte","Aula de piano","Compras no mercado"],a:0},
+{s:"Claire",f:"Bon. Maintenant, toi. Tu te lèves à quelle heure, Marc ?",p:"Bom. Agora você. A que horas você se levanta, Marc?"},
+{pick:["Je me lève à six heures et demie.","Je me lève à midi.","Je me couche à six heures."],a:0,s:"Karim",p:"Eu me levanto às seis e meia."},
+{s:"Claire",f:"Et le mardi ?",p:"E às terças?"},
+{s:"Karim",f:"Le mardi, je fais du sport.",p:"Às terças, eu faço esporte."},
+{s:"Claire",f:"Parfait. Tous les jours, c'est pareil. Une vie normale.",p:"Perfeito. Todo dia é igual. Uma vida normal."},
+{s:"Karim",f:"Une vie normale... C'est ça, le plus difficile.",p:"Uma vida normal... Isso é que é o mais difícil."},
+{q:"Para Karim, o que é mais difícil?",o:["Ter uma vida normal","Acordar cedo","Ser professor de matemática"],a:0}]}},
+
+{t:"Aux urgences",pt:"No pronto-socorro",insp:"Hippocrate",topic:"Sintomas, consulta e farmácia",col:"#e5484d",ic:"med",
+ph:[
+["J'ai mal à la tête.","Estou com dor de cabeça.","Avoir mal à + parte do corpo: à la tête, au dos, aux dents."],
+["J'ai mal au ventre.","Estou com dor de barriga.","À + le = au: au ventre, au dos, au pied."],
+["Je ne me sens pas bien.","Não estou me sentindo bem.","Se sentir = sentir-se. \"Je me sens mieux\" = estou me sentindo melhor."],
+["J'ai de la fièvre.","Estou com febre.","Partitivo de novo: de la fièvre. Na França, a temperatura é em graus Celsius, como no Brasil."],
+["Depuis quand ?","Desde quando?","Pergunta clássica do médico."],
+["Depuis deux jours.","Há dois dias.","Depuis + presente: j'ai mal depuis deux jours = estou com dor há dois dias (e continuo)."],
+["Je voudrais prendre rendez-vous.","Eu gostaria de marcar uma consulta.","Prendre rendez-vous = marcar horário (médico, cabeleireiro, banco)."],
+["Vous avez une ordonnance ?","Você tem receita?","Une ordonnance = receita médica. Falso amigo: não é \"ordem\"."],
+["Où est la pharmacie la plus proche ?","Onde fica a farmácia mais próxima?","Na França, procure a cruz verde luminosa."],
+["Je suis allergique à la pénicilline.","Eu sou alérgico à penicilina.","Feminino igual: allergique. Saiba dizer isso antes de precisar."],
+["Reposez-vous bien.","Descanse bem.","Imperativo de se reposer, com vous. Com tu: repose-toi."],
+["Prenez ce médicament deux fois par jour.","Tome este remédio duas vezes por dia.","Une fois, deux fois = uma vez, duas vezes. Par jour = por dia."]],
+w:[["la tête","a cabeça"],["le ventre","a barriga"],["la gorge","a garganta"],["le dos","as costas"],["le médecin","o médico"],["la pharmacie","a farmácia"],["malade","doente"],["la fièvre","a febre"]],
+ex:[["Qu'est-ce qui ne va pas ?","O que você está sentindo?","J'ai mal à la tête.","Avec plaisir !","Je préfère le jazz."],
+["Vous avez de la fièvre depuis quand ?","Você está com febre desde quando?","Depuis deux jours.","À demain !","Sur place, merci."],
+["Vous avez des allergies ?","Você tem alergias?","Oui, je suis allergique à la pénicilline.","Il fait beau.","On va au cinéma ?"],
+["Cabinet du docteur Martin, bonjour.","Consultório do doutor Martin, bom dia.","Bonjour, je voudrais prendre rendez-vous.","Gardez la monnaie.","Je descends à la prochaine."]],
+gr:[["Avoir mal à","j'ai mal à la tête, au ventre (à + le), aux pieds (à + les), à l'oreille (vogal)."],
+["Depuis + presente","Para algo que começou e continua: j'ai de la fièvre depuis hier (estou com febre desde ontem). O português usa \"há\" ou \"faz\"."],
+["Imperativo formal","Ordens e conselhos com vous: prenez, buvez (bebam), reposez-vous. É assim que médicos e farmacêuticos falam."]],
+tela:"Séries de hospital francesas mostram internos exaustos nas \"urgences\". Na vida real, para algo simples você vai primeiro ao médecin généraliste ou ao farmacêutico, que na França dá muita orientação.",
+story:{t:"Une nuit aux urgences",d:"Duas da manhã: Bia passa mal e uma interna muito cansada atende no pronto-socorro.",l:[
+{n:"2h da manhã. Bia chega ao pronto-socorro com Margaux. Uma interna, cansada mas sorridente, as recebe."},
+{s:"Amira",f:"Bonsoir. Qu'est-ce qui ne va pas ?",p:"Boa noite. O que você está sentindo?"},
+{s:"Bia",f:"Je ne me sens pas bien. J'ai mal à la tête et au ventre.",p:"Não estou me sentindo bem. Estou com dor de cabeça e de barriga."},
+{s:"Amira",f:"Vous avez de la fièvre ?",p:"Você está com febre?"},
+{s:"Bia",f:"Oui, un peu. Trente-huit et demi.",p:"Sim, um pouco. Trinta e oito e meio."},
+{q:"Quais sintomas Bia tem?",o:["Dor de cabeça, dor de barriga e febre","Dor nas costas e tosse","Dor de dente"],a:0},
+{s:"Amira",f:"Depuis quand ?",p:"Desde quando?"},
+{pick:["Depuis hier soir.","Deux fois par jour.","Je suis toujours pressée."],a:0,s:"Bia",p:"Desde ontem à noite."},
+{s:"Amira",f:"Qu'est-ce que vous avez mangé hier ?",p:"O que você comeu ontem?"},
+{s:"Margaux",f:"Des huîtres ! Dans un petit restaurant... pas très propre.",p:"Ostras! Num restaurantezinho... não muito limpo."},
+{q:"Qual parece ser a causa?",o:["As ostras de ontem","O frio","Estresse no trabalho"],a:0},
+{s:"Amira",f:"Ah, voilà. Vous êtes allergique à un médicament ?",p:"Ah, pronto. Você é alérgica a algum remédio?"},
+{s:"Bia",f:"Non, pas d'allergies.",p:"Não, sem alergias."},
+{s:"Amira",f:"Bon. Prenez ce médicament deux fois par jour, et buvez beaucoup d'eau.",p:"Bom. Tome este remédio duas vezes por dia e beba bastante água."},
+{s:"Amira",f:"Et reposez-vous bien. Pas de travail demain !",p:"E descanse bem. Nada de trabalho amanhã!"},
+{s:"Bia",f:"Pas de travail ? Ça va déjà mieux !",p:"Sem trabalho? Já estou melhor!"},
+{q:"O que a médica recomenda?",o:["Remédio duas vezes ao dia, água e descanso","Voltar ao trabalho cedo","Comer mais ostras"],a:0}]}},
+
+{t:"La coloc",pt:"O apê dividido",insp:"Albergue Espanhol (L'Auberge espagnole)",topic:"Moradia, aluguel e tarefas de casa",col:"#c05621",ic:"house",
+ph:[
+["Je cherche une colocation.","Estou procurando um apartamento para dividir.","Colocation (ou coloc) = moradia compartilhada. Colocataire (coloc) = quem divide com você."],
+["Le loyer, c'est combien ?","Quanto é o aluguel?","Le loyer = o aluguel. Louer = alugar."],
+["Les charges sont comprises ?","As contas estão incluídas?","Les charges = condomínio, água, aquecimento. Compris(es) = incluído(s)."],
+["Il y a deux chambres et une cuisine.","Tem dois quartos e uma cozinha.","Une chambre = quarto. Falso amigo: não é \"câmara\"."],
+["La salle de bain est à côté.","O banheiro fica ao lado.","Na França, o vaso (les toilettes, les WC) costuma ficar separado da salle de bain."],
+["C'est à qui de faire la vaisselle ?","De quem é a vez de lavar a louça?","\"C'est à qui de...?\" = de quem é a vez de...?"],
+["C'est ton tour !","É a sua vez!","Le tour = a vez. \"Chacun son tour\" = cada um na sua vez."],
+["Tu peux sortir la poubelle ?","Você pode levar o lixo para fora?","La poubelle = a lata de lixo. Sortir = sair, mas aqui é \"levar para fora\"."],
+["Je fais le ménage le samedi.","Eu faço a faxina aos sábados.","Faire le ménage = limpar a casa. Le samedi = todo sábado."],
+["Il n'y a plus de lait.","Não tem mais leite.","Ne ... plus = não ... mais. Depois de plus, \"de\" sem artigo."],
+["On fait les courses ensemble ?","Vamos fazer compras juntos?","Faire les courses = fazer compras de mercado."],
+["Fais comme chez toi !","Fique à vontade!","Literalmente \"faça como na sua casa\". Com vous: faites comme chez vous."]],
+w:[["la chambre","o quarto"],["la cuisine","a cozinha"],["la salle de bain","o banheiro"],["le loyer","o aluguel"],["la vaisselle","a louça"],["la poubelle","o lixo"],["le ménage","a faxina"],["le colocataire","o colega de apê"]],
+ex:[["Le loyer, c'est cinq cents euros par mois.","O aluguel é quinhentos euros por mês.","Les charges sont comprises ?","J'ai de la fièvre.","Il est parti par là."],
+["Encore la vaisselle dans l'évier !","De novo a louça na pia!","Pardon, c'est mon tour, je la fais.","Bonne journée !","Je préfère le jazz."],
+["Bienvenue ! Entre !","Bem-vinda! Entra!","Merci ! C'est très joli ici.","L'addition, s'il vous plaît.","Le prochain train est dans deux minutes."],
+["Il n'y a plus de lait.","Não tem mais leite.","On fait les courses ensemble ?","Tournez à droite.","Enchantée."]],
+gr:[["Faire","je fais, tu fais, il fait, on fait. Tarefas de casa usam faire: faire le ménage, la vaisselle, les courses, la cuisine."],
+["Il y a / il n'y a plus","il y a deux chambres (tem), il n'y a pas de lait (não tem), il n'y a plus de lait (não tem mais)."],
+["À qui?","\"C'est à qui ?\" = é de quem? / é a vez de quem? Resposta: c'est à moi, c'est à toi, c'est mon tour."]],
+tela:"Filmes sobre intercâmbio mostram a coloc caótica com gente de vários países e uma única geladeira. Em cidades francesas caras, dividir apartamento é o jeito mais comum de jovens morarem.",
+story:{t:"Cinq colocs, une salle de bain",d:"Bia quer sair do hotel e visita um apartamento dividido perto do canal.",l:[
+{n:"Bia quer sair do hotel. Ela visita um apartamento dividido perto do canal Saint-Martin."},
+{s:"Lukas",f:"Salut ! Tu es Bia ? Entre, fais comme chez toi !",p:"Oi! Você é a Bia? Entra, fica à vontade!"},
+{s:"Bia",f:"Merci ! Alors, il y a combien de chambres ?",p:"Obrigada! Então, quantos quartos tem?"},
+{s:"Lukas",f:"Cinq chambres, une cuisine... et une salle de bain.",p:"Cinco quartos, uma cozinha... e um banheiro."},
+{s:"Bia",f:"Une salle de bain pour cinq ?!",p:"Um banheiro para cinco?!"},
+{q:"Quantos banheiros tem o apartamento?",o:["Um","Dois","Cinco"],a:0},
+{s:"Sofia",f:"Oui, mais on a un planning ! Le matin, c'est dix minutes chacun.",p:"Sim, mas temos uma escala! De manhã são dez minutos para cada um."},
+{s:"Bia",f:"Et le loyer, c'est combien ?",p:"E quanto é o aluguel?"},
+{s:"Lukas",f:"Quatre cent cinquante euros. Les charges sont comprises.",p:"Quatrocentos e cinquenta euros. As contas estão incluídas."},
+{q:"O que se sabe do aluguel?",o:["450 € com as contas incluídas","450 € sem as contas","540 € por pessoa"],a:0},
+{s:"Sofia",f:"Lukas ! C'est ton tour de faire la vaisselle !",p:"Lukas! É a sua vez de lavar a louça!"},
+{s:"Lukas",f:"Encore ? ... Et il n'y a plus de lait, Sofia !",p:"De novo? ... E não tem mais leite, Sofia!"},
+{pick:["Bon... on fait les courses ensemble ?","Je suis allergique à la pénicilline.","Le prochain train est dans deux minutes."],a:0,s:"Bia",p:"Bom... vamos fazer compras juntos?"},
+{s:"Sofia",f:"Tu vois ? Elle est parfaite !",p:"Viu? Ela é perfeita!"},
+{s:"Lukas",f:"La chambre est à toi, Bia !",p:"O quarto é seu, Bia!"},
+{q:"Como termina a visita?",o:["Bia fica com o quarto","Bia desiste por causa do banheiro","Lukas sai do apartamento"],a:0}]}},
+
+{t:"Le signalement",pt:"A descrição do suspeito",insp:"Astrid et Raphaëlle",topic:"Descrever a aparência e a roupa de alguém",col:"#0b7285",ic:"loupe",
+ph:[
+["Il est grand et mince.","Ele é alto e magro.","Feminino: elle est grande et mince. Grand = alto (pessoa) ou grande (coisa)."],
+["Elle a les cheveux longs et bruns.","Ela tem cabelos longos e castanhos.","Cheveux é sempre plural. Bruns = castanho escuro; blonds = loiros; roux = ruivos."],
+["Il a les yeux bleus.","Ele tem olhos azuis.","Les yeux (plural de l'œil). Traços físicos usam avoir + le/la/les."],
+["Il porte une veste noire.","Ele está usando uma jaqueta preta.","Porter = usar, vestir (roupa, óculos). A cor vem depois do substantivo e concorda: veste noire."],
+["Elle a environ trente ans.","Ela tem uns trinta anos.","Environ = aproximadamente. Também: à peu près."],
+["Il a une barbe.","Ele tem barba.","Une moustache = um bigode. \"Il est barbu\" = ele é barbudo."],
+["Elle porte des lunettes.","Ela usa óculos.","Lunettes é sempre plural, como em português."],
+["Il est comment ?","Como ele é?","Pergunta para descrição. \"Il s'appelle comment ?\" = como ele se chama?"],
+["Il est plutôt petit.","Ele é meio baixo.","Plutôt = mais para, bastante. Suaviza a descrição."],
+["Elle a l'air gentille.","Ela parece gentil.","Avoir l'air + adjetivo = parecer. Masculino: il a l'air gentil."],
+["Je ne me souviens pas.","Eu não me lembro.","Se souvenir = lembrar-se. \"Je m'en souviens\" = eu me lembro disso."],
+["Je l'ai vu hier.","Eu o vi ontem.","Passado composto de voir: j'ai vu. O pronome l' vem antes de ai."]],
+w:[["grand","alto / grande"],["petit","baixo / pequeno"],["les cheveux","os cabelos"],["les yeux","os olhos"],["la barbe","a barba"],["les lunettes","os óculos"],["la veste","a jaqueta"],["noir","preto"]],
+ex:[["Il est comment, le voleur ?","Como é o ladrão?","Il est grand, avec une barbe.","Je fais le ménage.","Pour moi, la même chose."],
+["Elle a quel âge, à peu près ?","Quantos anos ela tem, mais ou menos?","Elle a environ trente ans.","Depuis deux jours.","Il pleut encore !"],
+["Il portait quoi ?","O que ele estava vestindo?","Une veste noire, je crois.","J'ai mal au ventre.","Bon appétit !"],
+["Vous l'avez vu quand ?","Quando você o viu?","Je l'ai vu hier.","Il a les yeux bleus.","Fais comme chez toi !"]],
+gr:[["Adjetivos","Concordam em gênero e número: grand/grande/grands/grandes. Cores e a maioria dos adjetivos vêm depois do substantivo: une veste noire, les yeux bleus."],
+["Avoir para traços","il a les yeux verts, les cheveux courts, une barbe. Être para características gerais: il est grand, elle est blonde."],
+["Porter","Para roupa e acessórios: elle porte une robe, il porte des lunettes. Em português usamos \"usar\" ou \"estar de\"."]],
+tela:"Séries policiais francesas com duplas improváveis adoram a cena do \"signalement\", a descrição do suspeito. É o mesmo vocabulário que você usa para achar um amigo na multidão ou descrever alguém que conheceu.",
+story:{t:"Le retour de Hugo",d:"Na delegacia, Bia descreve o homem do chapéu que sumiu com a carteira dela.",l:[
+{n:"Delegacia do 1º arrondissement. Bia vem dar queixa: a carteira dela sumiu no dia do caderno secreto."},
+{s:"Lemoine",f:"Bonjour mademoiselle. On vous a volé votre portefeuille ?",p:"Bom dia, senhorita. Roubaram sua carteira?"},
+{s:"Bia",f:"Oui, au musée. Je pense que c'est un homme... Hugo.",p:"Sim, no museu. Acho que foi um homem... Hugo."},
+{s:"Lemoine",f:"Il est comment, ce Hugo ?",p:"Como ele é, esse Hugo?"},
+{s:"Bia",f:"Il est grand et mince. Il a environ quarante ans.",p:"Ele é alto e magro. Tem uns quarenta anos."},
+{q:"Como é Hugo?",o:["Alto, magro, uns 40 anos","Baixo e forte, uns 25 anos","Ruivo e de barba"],a:0},
+{s:"Lemoine",f:"Il a une barbe ? Des lunettes ?",p:"Ele tem barba? Óculos?"},
+{s:"Bia",f:"Non, pas de barbe. Mais il porte un chapeau et une veste noire.",p:"Não, sem barba. Mas ele usa um chapéu e uma jaqueta preta."},
+{s:"Lemoine",f:"Et ses yeux ?",p:"E os olhos dele?"},
+{pick:["Il a les yeux verts, je crois.","Il a vingt-cinq ans.","Je me lève à sept heures."],a:0,s:"Bia",p:"Ele tem olhos verdes, acho."},
+{n:"O comissário mostra uma foto."},
+{s:"Lemoine",f:"C'est lui ?",p:"É ele?"},
+{s:"Bia",f:"Oui ! C'est lui ! Je l'ai vu au Louvre !",p:"Sim! É ele! Eu o vi no Louvre!"},
+{s:"Lemoine",f:"Ce monsieur a vingt noms différents. On le cherche depuis trois ans.",p:"Esse senhor tem vinte nomes diferentes. Estamos procurando por ele há três anos."},
+{q:"Há quanto tempo a polícia procura o homem?",o:["Há três anos","Há três dias","Desde ontem"],a:0},
+{s:"Lemoine",f:"Mais ce matin, quelqu'un a laissé ça pour vous.",p:"Mas hoje de manhã alguém deixou isto para você."},
+{n:"Lemoine entrega a carteira de Bia. Dentro, intacta, um bilhete: \"Pardon. H.\""},
+{q:"O que havia na carteira?",o:["Um bilhete de desculpas de Hugo","Nada, estava vazia","Um bilhete de metrô"],a:0}]}},
+
+{t:"Les vacances",pt:"As férias",insp:"Camping e as comédias de férias francesas",topic:"Trem, hotel, reservas e praia",col:"#d97706",ic:"sun",
+ph:[
+["J'ai réservé une chambre au nom de Silva.","Eu reservei um quarto em nome de Silva.","Passado composto: j'ai réservé. \"Au nom de\" = em nome de."],
+["C'est pour combien de nuits ?","É para quantas noites?","Combien de + substantivo, sem artigo: combien de nuits, combien de personnes."],
+["Pour trois nuits.","Para três noites.","Une nuit, deux nuits. \"Bonne nuit\" = boa noite (ao dormir)."],
+["Le petit-déjeuner est compris ?","O café da manhã está incluído?","Em hotéis franceses, o café da manhã muitas vezes é pago à parte."],
+["Il faut libérer la chambre avant midi.","É preciso liberar o quarto antes do meio-dia.","Il faut + infinitivo = é preciso. Avant = antes; après = depois."],
+["Il y a le wifi ?","Tem wi-fi?","Os franceses dizem \"le wifi\" (uifí)."],
+["La clé, s'il vous plaît.","A chave, por favor.","Também se escreve la clef, com a mesma pronúncia."],
+["Je voudrais un aller-retour pour Marseille.","Eu queria uma passagem de ida e volta para Marseille.","Un aller simple = só ida. Un aller-retour = ida e volta."],
+["Le train part de quel quai ?","O trem sai de qual plataforma?","Le quai = a plataforma. Na estação, o número aparece pouco antes da partida."],
+["On va à la plage ?","Vamos à praia?","La plage = a praia; la mer = o mar."],
+["J'ai oublié ma crème solaire.","Esqueci meu protetor solar.","Oublier = esquecer: j'ai oublié."],
+["Il fait trop chaud !","Está quente demais!","Il fait chaud (o clima). Para a sensação no corpo: j'ai chaud."]],
+w:[["l'hôtel","o hotel"],["la clé","a chave"],["la valise","a mala"],["la plage","a praia"],["la mer","o mar"],["le billet","a passagem"],["le quai","a plataforma"],["les vacances","as férias"]],
+ex:[["Bonjour, vous avez une réservation ?","Bom dia, você tem reserva?","Oui, au nom de Silva.","Il a une barbe.","C'est ton tour !"],
+["C'est pour combien de nuits ?","É para quantas noites?","Pour trois nuits.","Deux fois par jour.","Je l'ai vu hier."],
+["Aller simple ou aller-retour ?","Só ida ou ida e volta?","Aller-retour, s'il vous plaît.","Je ne me souviens pas.","J'ai mal à la tête."],
+["On va à la plage ?","Vamos à praia?","Oui, mais j'ai oublié ma crème solaire !","Le loyer, c'est combien ?","Ne quittez pas."]],
+gr:[["Passado composto com avoir","avoir no presente + particípio: j'ai réservé, tu as oublié, on a mangé. Verbos em -er fazem o particípio em -é."],
+["Il faut","il faut + infinitivo (il faut libérer la chambre) ou + substantivo (il faut un billet). Não muda com a pessoa."],
+["Para onde?","à + cidade (à Marseille), en + país feminino (en France, en Italie), au + país masculino (au Brésil, au Portugal)."]],
+tela:"Comédias francesas de férias em camping são um gênero à parte: barracas, vizinhos barulhentos, calor de agosto. Em agosto, as \"grandes vacances\" esvaziam as cidades e lotam o litoral.",
+story:{t:"Camping Les Pins",d:"Bia e Théo pegam o trem para o sul e descobrem um camping com regras próprias.",l:[
+{n:"Agosto, estação Gare de Lyon. Bia e Théo vão de trem para Marseille e, de lá, para um camping à beira-mar."},
+{s:"Bia",f:"Je voudrais deux allers-retours pour Marseille, s'il vous plaît.",p:"Eu queria duas passagens de ida e volta para Marseille, por favor."},
+{s:"Agent",f:"Voilà. Le train part dans vingt minutes.",p:"Aqui está. O trem sai em vinte minutos."},
+{s:"Théo",f:"Le train part de quel quai ?",p:"O trem sai de qual plataforma?"},
+{s:"Agent",f:"Quai numéro sept.",p:"Plataforma número sete."},
+{q:"De qual plataforma sai o trem?",o:["7","20","2"],a:0},
+{n:"Três horas depois, no camping..."},
+{s:"Gérard",f:"Bienvenue au camping Les Pins ! Vous avez une réservation ?",p:"Bem-vindos ao camping Les Pins! Vocês têm reserva?"},
+{s:"Théo",f:"Oui, au nom de Moreau. Pour trois nuits.",p:"Sim, em nome de Moreau. Para três noites."},
+{s:"Gérard",f:"Parfait. Voilà la clé du bungalow. Il faut le libérer avant midi, le dernier jour.",p:"Perfeito. Aqui está a chave do chalé. É preciso liberá-lo antes do meio-dia, no último dia."},
+{q:"Até quando é preciso liberar o chalé?",o:["Antes do meio-dia do último dia","Até a meia-noite","Quando quiserem"],a:0},
+{s:"Bia",f:"Il y a le wifi ?",p:"Tem wi-fi?"},
+{s:"Gérard",f:"Le wifi ? Ici, c'est les vacances ! Il y a la mer !",p:"Wi-fi? Aqui são férias! Tem o mar!"},
+{s:"Théo",f:"Bon... on va à la plage ?",p:"Bom... vamos à praia?"},
+{pick:["Oui ! Mais j'ai oublié ma crème solaire...","Je cherche une colocation.","Elle a les yeux bleus."],a:0,s:"Bia",p:"Sim! Mas esqueci meu protetor solar..."},
+{s:"Théo",f:"Pas de souci, j'en ai. Il fait trop chaud, allez, on y va !",p:"Sem problema, eu tenho. Está quente demais, vamos lá!"},
+{q:"Quem tem protetor solar?",o:["Théo","Gérard","Ninguém"],a:0}]}},
+
+{t:"La boutique",pt:"A boutique",insp:"Coco Antes de Chanel",topic:"Comprar roupas: tamanho, provador, preço",col:"#be185d",ic:"dress",
+ph:[
+["Je peux vous aider ?","Posso ajudar?","O que todo vendedor pergunta ao te ver entrar."],
+["Je regarde, merci.","Só estou olhando, obrigado.","Resposta educada para não ser seguido pela loja."],
+["Je peux essayer cette robe ?","Posso experimentar este vestido?","Essayer = experimentar (roupa) e tentar. Cette = esta (feminino)."],
+["Les cabines sont au fond.","Os provadores ficam no fundo.","Au fond = no fundo. Les cabines d'essayage = provadores."],
+["Vous faites quelle taille ?","Qual é o seu tamanho?","Faire du 38 = vestir 38. Para sapatos: vous faites quelle pointure ?"],
+["C'est trop petit.","Está pequeno demais.","Trop = demais (excesso). Très = muito (sem crítica)."],
+["Vous l'avez en noir ?","Vocês têm em preto?","L' = o/a (pronome). En noir, en bleu, en 40."],
+["Ça vous va très bien.","Ficou muito bem em você.","Aller à quelqu'un = ficar bem em alguém. Com tu: ça te va bien."],
+["C'est un peu cher.","Está um pouco caro.","Cher = caro. Pas cher = barato (o mais usado na fala)."],
+["Il y a des soldes ?","Tem liquidação?","Les soldes acontecem em datas oficiais, em janeiro e em julho."],
+["Je le prends.","Vou levar.","Le para masculino (le pantalon); para feminino: je la prends (la robe)."],
+["Vous pouvez faire un paquet cadeau ?","Pode fazer um pacote de presente?","Muitas lojas francesas embrulham de graça. Un cadeau = um presente."]],
+w:[["la robe","o vestido"],["le pantalon","a calça"],["la chemise","a camisa"],["les chaussures","os sapatos"],["la taille","o tamanho"],["cher","caro"],["la cabine","o provador"],["les soldes","a liquidação"]],
+ex:[["Bonjour ! Je peux vous aider ?","Olá! Posso ajudar?","Je regarde, merci.","Pour trois nuits.","J'ai de la fièvre."],
+["Vous faites quelle taille ?","Qual é o seu tamanho?","Je fais du 38.","Il a les yeux bleus.","Le lundi, je fais du sport."],
+["Alors, ça vous va ?","E aí, serviu?","Non, c'est trop petit.","Il y a le wifi ?","Je pars au travail."],
+["Ça fait cent vingt euros.","Dá cento e vinte euros.","C'est un peu cher...","Je me lève à sept heures.","C'est ton tour !"]],
+gr:[["Demonstrativos","ce (masc.), cet (masc. antes de vogal), cette (fem.), ces (plural): ce pantalon, cet hôtel, cette robe, ces chaussures."],
+["Pronomes le, la, les","Substituem a coisa já citada e vêm antes do verbo: je le prends, je la prends, vous l'avez en noir ?"],
+["Trop x très","très cher = muito caro (fato); trop cher = caro demais (não dá). Trop petit = pequeno demais."]],
+tela:"Filmes sobre a história da moda francesa se passam em ateliês e boutiques. Hoje a regra prática é: em loja pequena, diga \"bonjour\" ao entrar, \"je regarde\" se não quiser ajuda, e espere as soldes de janeiro e julho.",
+story:{t:"La petite robe noire",d:"Bia foi convidada para uma gala de cinema e não tem o que vestir.",l:[
+{n:"Mathilde convidou Bia para uma gala de cinema. Problema: Bia não tem roupa. Ela entra numa boutique no Marais."},
+{s:"Rose",f:"Bonjour ! Je peux vous aider ?",p:"Olá! Posso ajudar?"},
+{s:"Bia",f:"Oui, je cherche une robe pour une soirée. Une soirée de cinéma !",p:"Sim, estou procurando um vestido para uma festa. Uma festa de cinema!"},
+{s:"Rose",f:"Oh là là ! Vous faites quelle taille ?",p:"Nossa! Qual é o seu tamanho?"},
+{s:"Bia",f:"Je fais du trente-huit.",p:"Visto trinta e oito."},
+{s:"Rose",f:"Essayez cette robe rouge. Les cabines sont au fond.",p:"Experimente este vestido vermelho. Os provadores ficam no fundo."},
+{q:"Onde ficam os provadores?",o:["No fundo da loja","Na entrada","No andar de cima"],a:0},
+{n:"Alguns minutos depois..."},
+{s:"Bia",f:"Hmm... c'est trop petit. Vous l'avez en quarante ?",p:"Hum... está pequeno demais. Vocês têm em quarenta?"},
+{s:"Rose",f:"En quarante... non, désolée. Mais j'ai cette robe noire. Simple, élégante.",p:"Em quarenta... não, desculpe. Mas tenho este vestido preto. Simples, elegante."},
+{s:"Rose",f:"Ça vous va très bien ! C'est parfait.",p:"Ficou muito bem em você! Está perfeito."},
+{q:"Por que o vestido vermelho não serviu?",o:["Ficou pequeno demais","Era caro demais","Bia não gostou da cor"],a:0},
+{s:"Bia",f:"C'est combien ?",p:"Quanto é?"},
+{s:"Rose",f:"Deux cents euros.",p:"Duzentos euros."},
+{s:"Bia",f:"Ah... c'est un peu cher. Il y a des soldes ?",p:"Ah... está um pouco caro. Tem liquidação?"},
+{s:"Rose",f:"Les soldes ? En janvier, mademoiselle ! ... Bon, pour une soirée de cinéma, cent cinquante.",p:"Liquidação? Em janeiro, senhorita! ... Bom, para uma festa de cinema, cento e cinquenta."},
+{pick:["Super ! Je la prends.","Je regarde, merci.","Il faut libérer la chambre."],a:0,s:"Bia",p:"Ótimo! Vou levar."},
+{q:"Quanto Bia vai pagar?",o:["150 €","200 €","38 €"],a:0}]}},
+
+{t:"Le sens de la fête",pt:"O espírito da festa",insp:"Assim é a Vida (Le Sens de la fête)",topic:"Resolver problemas, pedir ajuda e trabalhar em equipe",col:"#6d28d9",ic:"cake",
+ph:[
+["On a un problème.","A gente tem um problema.","On a = nós temos, a gente tem."],
+["Qu'est-ce qui se passe ?","O que está acontecendo?","Se passer = acontecer. Pergunta para quando algo parece errado."],
+["Tout est prêt ?","Está tudo pronto?","Prêt (masc.), prête (fem.). Tout = tudo."],
+["Il manque des chaises.","Estão faltando cadeiras.","Il manque + coisa = falta. Não muda para o plural: il manque vingt chaises."],
+["Tu peux m'aider, s'il te plaît ?","Você pode me ajudar, por favor?","Aider = ajudar. M' = me (antes de vogal)."],
+["Je m'en occupe.","Deixa comigo.","S'occuper de = cuidar de. \"Je m'en occupe\" = eu cuido disso."],
+["Dépêche-toi !","Anda logo!","Imperativo com tu + pronome depois: dépêche-toi. Com vous: dépêchez-vous."],
+["Ce n'est pas grave.","Não tem problema.","Literalmente \"não é grave\". Resposta para quem pede desculpas por algo pequeno."],
+["Calme-toi.","Calma.","Se calmer = acalmar-se. Com vous: calmez-vous."],
+["Les invités arrivent dans une heure.","Os convidados chegam em uma hora.","Arriver = chegar. Dans une heure = daqui a uma hora."],
+["Il faut trouver une solution.","É preciso encontrar uma solução.","Trouver = encontrar, achar."],
+["On a réussi !","Conseguimos!","Réussir = conseguir, ter sucesso. Passado: on a réussi."]],
+w:[["la fête","a festa"],["le mariage","o casamento"],["les invités","os convidados"],["le gâteau","o bolo"],["la chaise","a cadeira"],["la salle","o salão"],["le patron","o chefe"],["prêt","pronto"]],
+ex:[["On a un problème !","Temos um problema!","Qu'est-ce qui se passe ?","Je fais du 38.","Pour moi, la même chose."],
+["Il manque le gâteau !","Está faltando o bolo!","Calme-toi, je m'en occupe.","Il a les yeux bleus.","Je regarde, merci."],
+["Pardon, j'ai cassé un verre.","Desculpa, quebrei um copo.","Ce n'est pas grave.","On a réussi !","Il y a le wifi ?"],
+["Tout est prêt ?","Está tudo pronto?","Presque ! Il manque des chaises.","Depuis deux jours.","Je suis allergique à la pénicilline."]],
+gr:[["Imperativo com tu","Sem o pronome tu: aide-moi, calme-toi, dépêche-toi. Verbos em -er perdem o -s: tu manges, mas mange !"],
+["Il manque","Para dizer que algo falta: il manque le gâteau, il manque des chaises. O verbo fica sempre no singular."],
+["Passado com on","on a réussi, on a trouvé, on a fini. On + avoir no presente + particípio."]],
+tela:"Comédias de bastidores de casamento mostram uma equipe pequena tentando salvar a festa a cada minuto. É a linguagem real do trabalho em equipe: pedir ajuda, assumir uma tarefa e acalmar alguém.",
+story:{t:"Le gâteau rose",d:"Num castelo perto de Paris, um casamento parece destinado ao desastre.",l:[
+{n:"Um castelo perto de Paris. Bia ajuda Patrice, organizador de casamentos, num sábado que tinha tudo para dar errado."},
+{s:"Patrice",f:"Bia ! Les invités arrivent dans une heure. Tout est prêt ?",p:"Bia! Os convidados chegam em uma hora. Está tudo pronto?"},
+{s:"Bia",f:"Presque. Mais on a un problème...",p:"Quase. Mas temos um problema..."},
+{s:"Patrice",f:"Qu'est-ce qui se passe ?",p:"O que está acontecendo?"},
+{s:"Bia",f:"Il manque vingt chaises. Et le gâteau n'est pas arrivé.",p:"Faltam vinte cadeiras. E o bolo não chegou."},
+{q:"O que está faltando?",o:["Cadeiras e o bolo","As flores","O noivo"],a:0},
+{s:"Patrice",f:"Vingt chaises ?! Le gâteau ?! Oh non, oh non...",p:"Vinte cadeiras?! O bolo?! Ah não, ah não..."},
+{pick:["Calme-toi, Patrice. Je m'en occupe.","Je regarde, merci.","J'ai réservé une chambre."],a:0,s:"Bia",p:"Calma, Patrice. Deixa comigo."},
+{s:"Bia",f:"Julien, tu peux m'aider, s'il te plaît ? Il faut trouver vingt chaises !",p:"Julien, você pode me ajudar, por favor? Precisamos achar vinte cadeiras!"},
+{s:"Julien",f:"Il y a des chaises dans le garage. Viens !",p:"Tem cadeiras na garagem. Vem!"},
+{s:"Bia",f:"Super ! Dépêche-toi !",p:"Ótimo! Anda logo!"},
+{n:"Cinquenta e cinco minutos depois, as cadeiras estão no lugar. Um carro chega com o bolo."},
+{s:"Patrice",f:"Le gâteau ! Mais... il est rose ?! Il doit être blanc !",p:"O bolo! Mas... ele é rosa?! Era para ser branco!"},
+{s:"Léa",f:"Rose ? J'adore ! Ce n'est pas grave du tout !",p:"(a noiva) Rosa? Adorei! Não tem problema nenhum!"},
+{q:"O que a noiva achou do bolo rosa?",o:["Adorou","Ficou furiosa","Não viu o bolo"],a:0},
+{s:"Patrice",f:"Bia... on a réussi !",p:"Bia... conseguimos!"}]}},
+
+{t:"La chorale",pt:"O coral",insp:"A Voz do Coração (Les Choristes)",topic:"Contar o que você fez e lembranças",col:"#b45309",ic:"note",
+ph:[
+["Qu'est-ce que tu as fait ce week-end ?","O que você fez neste fim de semana?","A pergunta de toda segunda-feira. Tu as fait = passado composto de faire."],
+["J'ai vu un film.","Eu vi um filme.","Voir (ver) no passado: j'ai vu."],
+["Je suis allé au concert.","Eu fui ao show.","Aller usa être no passado: je suis allé, e no feminino je suis allée."],
+["Hier, j'ai beaucoup travaillé.","Ontem eu trabalhei muito.","Beaucoup fica entre o auxiliar e o particípio."],
+["On a chanté ensemble.","A gente cantou junto.","Ensemble = juntos."],
+["J'ai rencontré des amis.","Eu encontrei uns amigos.","Rencontrer = encontrar ou conhecer alguém pela primeira vez."],
+["Quand j'étais petit, j'habitais à la campagne.","Quando eu era pequeno, eu morava no interior.","Imperfeito para lembranças e hábitos do passado: j'étais, j'habitais."],
+["C'était super !","Foi ótimo!","C'était = foi/era. Também: c'était nul (foi péssimo)."],
+["Je n'ai rien fait.","Eu não fiz nada.","Ne ... rien = nada. No passado, abraça o auxiliar: je n'ai rien fait."],
+["Il y a deux ans, j'ai appris la guitare.","Há dois anos, aprendi violão.","Il y a + tempo = há (no passado). Appris = particípio de apprendre."],
+["Tu te souviens ?","Você se lembra?","Tu te souviens de... ? = você se lembra de...?"],
+["Je suis rentré tard.","Eu voltei tarde.","Rentrer também usa être: je suis rentré(e)."]],
+w:[["hier","ontem"],["la semaine dernière","a semana passada"],["le concert","o show"],["la chorale","o coral"],["chanter","cantar"],["l'école","a escola"],["le professeur","o professor"],["le souvenir","a lembrança"]],
+ex:[["Qu'est-ce que tu as fait ce week-end ?","O que você fez neste fim de semana?","Je suis allé au concert.","Je fais du 38.","Il manque des chaises."],
+["C'était comment, le film ?","Como foi o filme?","C'était super !","J'ai mal au dos.","Pour trois nuits."],
+["Tu as fait quoi hier soir ?","O que você fez ontem à noite?","Rien, je n'ai rien fait.","Demain, je vais au cinéma.","Il est grand et mince."],
+["Tu te souviens de notre professeur de musique ?","Você se lembra do nosso professor de música?","Oui, bien sûr ! Il était génial.","La clé, s'il vous plaît.","On a un problème."]],
+gr:[["Passado composto com avoir","A maioria dos verbos: j'ai vu, j'ai fait, j'ai appris, j'ai chanté."],
+["Passado composto com être","Verbos de movimento (aller, venir, partir, rentrer, arriver) e os pronominais: je suis allé(e), elle est partie. O particípio concorda com o sujeito."],
+["Imperfeito (primeiro contato)","Para descrever o passado e hábitos: j'étais, j'avais, j'habitais, c'était. \"Quand j'étais petit...\" abre qualquer lembrança."]],
+tela:"Filmes franceses sobre um professor que transforma uma escola pelo canto marcaram gerações. E \"Qu'est-ce que tu as fait ce week-end ?\" é a pergunta de segunda-feira em qualquer escritório francês.",
+story:{t:"Lundi matin",d:"Segunda de manhã na agência: Bia conta do fim de semana e Margaux lembra da infância.",l:[
+{n:"Segunda-feira de manhã na agência. Margaux chega com dois cafés."},
+{s:"Margaux",f:"Salut Bia ! Qu'est-ce que tu as fait ce week-end ?",p:"Oi, Bia! O que você fez neste fim de semana?"},
+{s:"Bia",f:"Samedi, je suis allée à une répétition de chorale !",p:"No sábado fui a um ensaio de coral!"},
+{s:"Margaux",f:"Une chorale ? Toi ?",p:"Um coral? Você?"},
+{s:"Bia",f:"Oui ! On a chanté ensemble pendant trois heures. C'était super !",p:"Sim! A gente cantou junto durante três horas. Foi ótimo!"},
+{q:"O que Bia fez no sábado?",o:["Foi a um ensaio de coral","Viu um filme","Não fez nada"],a:0},
+{s:"Margaux",f:"Moi, quand j'étais petite, j'étais dans une chorale à l'école.",p:"Eu, quando era pequena, participava de um coral na escola."},
+{s:"Bia",f:"C'est vrai ?",p:"É mesmo?"},
+{s:"Margaux",f:"Oui. On avait un professeur génial, monsieur Thomas. Il a changé ma vie.",p:"Sim. A gente tinha um professor genial, o senhor Thomas. Ele mudou minha vida."},
+{q:"Quem era o senhor Thomas?",o:["O professor do coral da escola de Margaux","O chefe da agência","O vizinho de Bia"],a:0},
+{s:"Bia",f:"Et toi, ce week-end ?",p:"E você, neste fim de semana?"},
+{pick:["Moi ? Je n'ai rien fait. J'ai dormi !","Je fais du trente-huit.","Il manque le gâteau."],a:0,s:"Margaux",p:"Eu? Não fiz nada. Dormi!"},
+{s:"Bia",f:"Alors, viens à la chorale avec moi samedi !",p:"Então vem ao coral comigo no sábado!"},
+{s:"Margaux",f:"Je ne sais pas... je chante très mal.",p:"Não sei... eu canto muito mal."},
+{s:"Bia",f:"Ce n'est pas grave ! Ici, tout le monde peut chanter.",p:"Não tem problema! Lá, todo mundo pode cantar."},
+{q:"Por que Margaux hesita?",o:["Acha que canta mal","Trabalha no sábado","Não gosta de música"],a:0},
+{s:"Margaux",f:"Bon... d'accord ! Samedi, on chante !",p:"Bom... tá bom! No sábado, a gente canta!"}]}}
+);
+NEXT.shift();
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const DAY=864e5,HR=30*60e3;
+const pad=n=>String(n).padStart(2,'0');
+const dayStr=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
+
+/* icons */
+const I={
+star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg>',
+book:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h6a3 3 0 0 1 3 2 3 3 0 0 1 3-2h6v15h-6a2 2 0 0 0-2 1.5h-2A2 2 0 0 0 9 19H3z"/></svg>',
+dumb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h2V7h3v10H4v-3H2zm20 0h-2V7h-3v10h3v-3h2zM8 11h8v2H8z"/></svg>',
+chest:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14a2 2 0 0 1 2 2v4H3V6a2 2 0 0 1 2-2zM3 11h7v3h4v-3h7v9H3z"/></svg>',
+troph:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h4v3a4 4 0 0 1-4 4h-.5A5 5 0 0 1 13 15v3h4v3H7v-3h4v-3a5 5 0 0 1-3.5-3H7a4 4 0 0 1-4-4V5h4zM5 7v1a2 2 0 0 0 2 2V7zm14 0h-2v3a2 2 0 0 0 2-2z"/></svg>',
+lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6"/></svg>',
+fire:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>',
+gem:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>',
+heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>',
+slow:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 15a8 6 0 0 1 16 0zM20 14h2.5a1.5 1.5 0 0 0 0-3H21M6 15v3h2v-3m8 0v3h2v-3"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+guide:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zm2 14v2h10v-2z"/></svg>'};
+const ART={
+tower:'<path d="M32 3l2.5 13h-5z"/><path d="M28 16h8l5 20H23z"/><path d="M19 36h26v5H19z"/><path d="M22 41h20l9 20H41c-2-7-5-10-9-10s-7 3-9 10H13z"/>',
+cup:'<path d="M9 26h38v12a17 17 0 0 1-17 17h-4A17 17 0 0 1 9 38z"/><path d="M47 29h4a7 7 0 0 1 0 14h-6" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 6c-3 4 3 7 0 13M30 4c-3 4 3 7 0 13M40 6c-3 4 3 7 0 13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M4 57h52v4H4z"/>',
+phone:'<rect x="17" y="3" width="30" height="58" rx="6"/><rect x="21" y="10" width="22" height="38" rx="2" fill="rgba(0,0,0,.28)"/><circle cx="32" cy="54" r="3" fill="rgba(0,0,0,.28)"/><path d="M50 14a12 12 0 0 1 0 16M55 9a19 19 0 0 1 0 26" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>',
+hat:'<path d="M18 8h28v32H18z"/><path d="M18 31h28v6H18z" fill="rgba(0,0,0,.3)"/><path d="M5 40h54v7H5z"/><circle cx="24" cy="54" r="6"/><circle cx="40" cy="54" r="6"/><path d="M30 54h4" stroke="#fff" stroke-width="3"/>',
+note:'<path d="M22 14l32-8v38a8 8 0 1 1-5-7.4V17l-22 5.5v28a8 8 0 1 1-5-7.4z"/>',
+pot:'<path d="M26 16h12v6H26z"/><path d="M6 24h52v6H6z"/><path d="M11 30h42v18a10 10 0 0 1-10 10H21a10 10 0 0 1-10-10z"/><path d="M24 4c-2 3 2 5 0 8M32 2c-2 3 2 5 0 8M40 4c-2 3 2 5 0 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+cloud:'<path d="M17 40a11 11 0 0 1 2-22 15 15 0 0 1 28 4 9 9 0 0 1-1 18z"/><path d="M20 46l-3 8M32 46l-3 8M44 46l-3 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+ticket:'<path d="M6 16h52v9a7 7 0 0 0 0 14v9H6v-9a7 7 0 0 0 0-14z"/><path d="M42 18v28" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-dasharray="4 4"/><path d="M15 26h20M15 32h16M15 38h20" stroke="rgba(0,0,0,.35)" stroke-width="3"/>',
+spy:'<path d="M6 30c0-14 10-22 26-22s26 8 26 22z"/><path d="M2 30h60v5H2z"/><rect x="10" y="38" width="18" height="12" rx="5"/><rect x="36" y="38" width="18" height="12" rx="5"/><path d="M28 43h8" stroke="#fff" stroke-width="3"/>',
+med:'<rect x="6" y="6" width="52" height="52" rx="12"/><path d="M27 16h10v11h11v10H37v11H27V37H16V27h11z" fill="rgba(0,0,0,.3)"/>',
+house:'<path d="M32 6l26 22h-7v28H13V28H6z"/><rect x="26" y="38" width="12" height="18" fill="rgba(0,0,0,.3)"/><rect x="17" y="32" width="7" height="7" fill="rgba(0,0,0,.3)"/><rect x="40" y="32" width="7" height="7" fill="rgba(0,0,0,.3)"/>',
+loupe:'<circle cx="26" cy="26" r="17" fill="none" stroke="#fff" stroke-width="7"/><path d="M38 38l18 18" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="26" cy="26" r="11" fill="rgba(255,255,255,.3)"/>',
+sun:'<circle cx="22" cy="20" r="10"/><path d="M22 2v5M22 33v5M4 20h5M35 20h5M9 7l4 4M31 29l4 4M9 33l4-4M31 11l4-4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M38 30a16 16 0 0 1 22 14H16a16 16 0 0 1 22-14z"/><path d="M38 44v16" stroke="#fff" stroke-width="3"/><path d="M2 58c10-4 50-4 60 0v4H2z"/>',
+dress:'<path d="M24 4h4l4 8 4-8h4l-2 16 16 38H10l16-38z"/><path d="M24 20h16" stroke="rgba(0,0,0,.3)" stroke-width="3"/>',
+cake:'<rect x="10" y="34" width="44" height="22" rx="3"/><rect x="16" y="20" width="32" height="14" rx="3"/><path d="M10 42c6 4 10-4 15 0s10-4 15 0 10-4 14 0" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="3"/><path d="M32 8v10" stroke="#fff" stroke-width="3"/><path d="M32 2c-3 3-3 6 0 6s3-3 0-6z"/><path d="M4 56h56v4H4z"/>'};
+
+/* content index */
+const P={},ALL=[];
+UNITS.forEach((u,ui)=>{u.i=ui;u.ids=u.ph.map((p,pi)=>{const id='u'+ui+'p'+pi;P[id]={id,u:ui,fr:p[0],pt:p[1],note:p[2]};ALL.push(id);return id})});
+const NAMES=new Set(['Bia','Paris','São','Paulo','Mathilde','Sophie','Margaux','Albert','Hugo','Malik','Bertrand','Odile','Nadia','Théo','Étoile','Lyon','Rio','Karim','Claire','Marc','Duval','Amira','Martin','Lukas','Sofia','Lemoine','Moreau','Marseille','Rose','Patrice','Julien','Thomas','Silva','Gérard','Léa','Saint-Martin']);
+const toks=s=>s.replace(/[.,!?;:«»"…]/g,' ').split(/\s+/).filter(Boolean);
+const ttoks=s=>{const t=toks(s);if(t[0]&&!NAMES.has(t[0]))t[0]=t[0].charAt(0).toLowerCase()+t[0].slice(1);return t};
+const norm=s=>toks(s.toLowerCase().replace(/[’`]/g,"'").replace(/-/g,' ')).join(' ');
+const deacc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const FRW=[...new Set(ALL.flatMap(id=>ttoks(P[id].fr)))],PTW=[...new Set(ALL.flatMap(id=>ttoks(P[id].pt)))];
+const NT=[['l1','lesson','Lição 1',2,I.star],['l2','lesson','Lição 2',2,I.star],['st','story','História',1,I.book],['l3','lesson','Lição 3',2,I.star],['pr','practice','Prática personalizada',1,I.dumb],['ch','chest','Baú',1,I.chest],['tr','trophy','Desafio lendário',1,I.troph]];
+const NODES=[];UNITS.forEach((u,ui)=>NT.forEach(([k,t,name,need,ic])=>NODES.push({id:'u'+ui+k,u:ui,k,t,name,need,ic,idx:NODES.length})));
+
+/* state */
+const KEY='cinefr_v1';
+const DEF=()=>({v:1,xp:0,gems:100,hearts:5,hTs:Date.now(),streak:0,last:null,freezes:0,goal:30,days:{},prog:{},it:{},mist:[],ms:null,mon:{m:'',n:0,badges:[]},tier:0,wk:{id:'',xp:0},audio:true,tr:true,stats:{les:0,sto:0,perf:0,best:0,cor:0},lgMsg:''});
+let st=DEF();
+function load(snap){let d=snap&&snap.v?snap:null;if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}if(d&&d.v===1){st=Object.assign(DEF(),d);st.stats=Object.assign(DEF().stats,d.stats||{});st.mon=Object.assign(DEF().mon,d.mon||{})}}
+let CL={ref:null,state:'local',busy:false,again:false,tm:null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(CL.ref){clearTimeout(CL.tm);CL.tm=setTimeout(push,1500)}}
+async function push(){if(!CL.ref)return;if(CL.busy){CL.again=true;return}CL.busy=true;try{await CL.ref.set(JSON.parse(JSON.stringify(st)));CL.state='cloud'}catch(e){CL.state='err'}CL.busy=false;if(CL.again){CL.again=false;push()}}
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+async function pull(first){try{const snap=await withTO(CL.doc.get(),10000);if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));if(r&&r.v===1&&(first?(r.xp||0)>=(st.xp||0):(r.xp||0)>(st.xp||0))){if(S)return;load(r);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}CL.ref=CL.doc;CL.state='cloud';render();return}CL.ref=CL.doc;push();return}if(snap.metadata&&snap.metadata.fromCache)return;CL.ref=CL.doc;push()}catch(e){if(!CL.ref)CL.state='err'}}
+async function cloud(){try{const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;CL.doc=db.doc('data/users/'+id+'/progress');await pull(true);if(tab==='me')render();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CL.doc&&!S)pull(false)})}catch(e){}}
+
+function regen(){if(st.hearts>=5){st.hTs=Date.now();return}const n=Math.floor((Date.now()-st.hTs)/HR);if(n>0){st.hearts=Math.min(5,st.hearts+n);st.hTs+=n*HR;if(st.hearts>=5)st.hTs=Date.now()}}
+function streakNow(){if(!st.last)return 0;const g=dayNum(dayStr())-dayNum(st.last);if(g<=1)return st.streak;return g-1<=st.freezes?st.streak:0}
+function bumpStreak(){const t=dayStr();if(st.last===t)return false;const g=st.last?dayNum(t)-dayNum(st.last):99;if(!st.last)st.streak=1;else if(g===1)st.streak++;else if(g-1<=st.freezes){st.freezes-=g-1;st.streak++}else st.streak=1;st.last=t;return true}
+const todayXp=()=>st.days[dayStr()]||0;
+
+/* missions */
+const MP=[{id:'xp',t:n=>`Ganhe ${n} XP`,n:30,g:10},{id:'les',t:n=>`Complete ${n} lições`,n:2,g:15},{id:'combo',t:n=>`Acerte ${n} exercícios seguidos`,n:10,g:15},{id:'sto',t:()=>'Complete 1 história',n:1,g:15},{id:'perf',t:()=>'Termine 1 lição sem erros',n:1,g:20},{id:'lis',t:n=>`Acerte ${n} exercícios de escuta`,n:5,g:10},{id:'fix',t:n=>`Corrija ${n} erros antigos`,n:3,g:15}];
+function missions(){const t=dayStr();if(!st.ms||st.ms.d!==t){const rest=MP.slice(1).sort((a,b)=>hash(t+a.id)-hash(t+b.id)).slice(0,2);st.ms={d:t,l:[MP[0],...rest].map(m=>({id:m.id,p:0,c:false}))}}return st.ms}
+function ev(id,n,max){missions().l.forEach(m=>{if(m.id!==id||m.c)return;const d=MP.find(x=>x.id===id);m.p=Math.min(d.n,max?Math.max(m.p,n):m.p+n)})}
+const monKey=()=>dayStr().slice(0,7);
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+/* league */
+const TIERS=['Bronze','Prata','Ouro','Safira','Rubi','Esmeralda','Ametista','Pérola','Obsidiana','Diamante'];
+const BOTS=['Camille R.','Lucas M.','Inès B.','Rafael S.','Chloé D.','Mateus A.','Léa T.','Yasmin C.','Nathan G.','Ana Júlia F.','Hugo L.','Manon P.','Gabriel O.','Sarah K.','Pedro H.','Zoé V.','Tom N.','Larissa M.','Jules B.','Clara E.','Enzo R.','Lucie W.','Thiago P.','Emma Q.','Arthur C.','Beatriz L.','Louis F.','Juliette S.','Caio D.'];
+function monday(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function board(week,tier,myxp,el){return BOTS.map(n=>{const r=hash(week+n)%1000/1000;const act=hash(n+week)%5===0?.25:1;return{n,xp:Math.floor((6+r*55)*(1+tier*.12)*act*el)}}).concat([{n:'Você',xp:myxp,me:1}]).sort((a,b)=>b.xp-a.xp||(a.me?-1:1))}
+function league(){const m=monday(),id=dayStr(m);if(st.wk.id&&st.wk.id!==id){const b=board(st.wk.id,st.tier,st.wk.xp,7);const r=b.findIndex(x=>x.me)+1;if(st.wk.xp>0&&r<=7&&st.tier<9){st.tier++;st.lgMsg=`Você terminou a semana em ${r}º e subiu para a liga ${TIERS[st.tier]}!`}else if(r>=26&&st.tier>0){st.tier--;st.lgMsg=`Semana difícil: ${r}º lugar. Você caiu para a liga ${TIERS[st.tier]}.`}else st.lgMsg=`Semana encerrada em ${r}º lugar na liga ${TIERS[st.tier]}.`}if(st.wk.id!==id)st.wk={id,xp:0};const el=Math.min(7,(Date.now()-m.getTime())/DAY+.2);return{b:board(id,st.tier,st.wk.xp,el),left:Math.max(0,Math.ceil(7-(Date.now()-m.getTime())/DAY))}}
+
+/* progress helpers */
+const done=n=>(st.prog[n.id]||0)>=n.need;
+const curIdx=()=>{const i=NODES.findIndex(n=>!done(n));return i<0?NODES.length:i};
+const seen=id=>!!st.it[id];
+function grade(id,ok){const it=st.it[id]||(st.it[id]={s:0,d:0,w:0});if(ok){it.s=Math.min(5,it.s+1);it.d=Date.now()+[0,1,2,4,7,14][it.s]*DAY;const k=st.mist.indexOf(id);if(k>=0){st.mist.splice(k,1);ev('fix',1)}}else{it.s=Math.max(0,it.s-2);it.w++;it.d=Date.now();if(!st.mist.includes(id))st.mist.push(id)}}
+
+/* speech */
+let VO=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));VO=v.find(x=>/fr[-_]FR/i.test(x.lang)&&/google|natural|premium|enhanced|amélie|thomas|audrey/i.test(x.name))||v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0]||null}catch(e){}}
+const canSpeak='speechSynthesis' in window;
+if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function say(t,slow){if(!canSpeak||!st.audio||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(VO)u.voice=VO;u.rate=slow?.6:.92;speechSynthesis.speak(u)}catch(e){}}
+const audioOn=()=>canSpeak&&st.audio;
+
+/* ---------- exercises ---------- */
+function others(field,id,n,sameUnit){const u=P[id].u;let pool=ALL.filter(x=>x!==id&&norm(P[x][field])!==norm(P[id][field]));const su=pool.filter(x=>P[x].u===u);if(sameUnit&&su.length>=n)pool=su;return shuf(pool).slice(0,n).map(x=>P[x][field])}
+function tilesFor(ans,lang){const t=ttoks(ans),low=new Set(t.map(x=>x.toLowerCase()));const pool=(lang==='fr'?FRW:PTW).filter(w=>!low.has(w.toLowerCase())&&!NAMES.has(w));const nd=Math.min(4,Math.max(2,Math.round(t.length*.6)));return shuf(t.concat(shuf(pool).slice(0,nd)))}
+function mk(ty,id,extra){const p=P[id];switch(ty){
+case'mcfr':return{ty,id,h:'O que significa?',fr:p.fr,opts:shuf([p.pt,...others('pt',id,3,true)]),ans:p.pt};
+case'mcpt':return{ty,id,h:'Como se diz em francês?',pt:p.pt,opts:shuf([p.fr,...others('fr',id,3,true)]),ans:p.fr};
+case'tpt':return{ty,id,h:'Traduza para o português',fr:p.fr,tiles:tilesFor(p.pt,'pt'),ans:p.pt};
+case'tfr':return{ty,id,h:'Traduza para o francês',pt:p.pt,tiles:tilesFor(p.fr,'fr'),ans:p.fr};
+case'lis':return{ty,id,h:'Toque no que você ouvir',au:p.fr,tiles:tilesFor(p.fr,'fr'),ans:p.fr,lis:1};
+case'typ':return{ty,id,h:'Escreva o que você ouvir',au:p.fr,ans:p.fr,lis:1};
+case'gap':{const t=toks(p.fr).filter(w=>w.replace(/'/g,'').length>=4&&!NAMES.has(w));if(!t.length)return mk('mcpt',id);const w=rnd(t);let used=false;const line=p.fr.split(' ').map(ch=>{if(!used&&toks(ch)[0]===w){used=true;return ch.replace(w,'\u0000')}return ch}).join(' ');const low=new Set(toks(p.fr.toLowerCase()));const opts=shuf([w,...shuf(FRW.filter(x=>x.length>=4&&!low.has(x.toLowerCase())&&!NAMES.has(x))).slice(0,3)]);return{ty,id,h:'Complete a frase',line,pt:p.pt,opts,ans:w,full:p.fr}}
+case'rep':{const e=extra;return{ty,id,h:'Escolha a melhor resposta',say:e[0],sayPt:e[1],opts:shuf([e[2],e[3],e[4]]),ans:e[2]}}
+case'mat':{return{ty,id:null,h:'Toque nos pares',pairs:extra,left:shuf(extra.map((p,i)=>i)),right:shuf(extra.map((p,i)=>i)),got:[],ans:''}}
+}}
+function pickType(id,hard){const s=(st.it[id]||{}).s||0;let ts=hard?['tfr','tfr','gap','tpt']:s<2?['tpt','mcpt','tpt','gap','mcpt']:['tfr','tpt','gap','mcpt','tfr'];if(audioOn()){ts=ts.concat(hard||s>=2?['lis','typ']:['lis'])}return rnd(ts)}
+function build(ids,n,o={}){ids=ids.filter(Boolean);let q=[];let pool=shuf(ids);if(o.prioNew){const nw=ids.filter(id=>!seen(id));pool=nw.concat(shuf(ids.filter(id=>seen(id))))}
+ const intro=new Set();for(let i=0;i<n;i++){const id=pool[i%pool.length];let ty;if(o.only)ty=rnd(o.only);else if(!seen(id)&&!o.hard&&!intro.has(id)){ty='mcfr';intro.add(id)}else{ty=pickType(id,o.hard);if(ty==='mcfr'&&intro.has(id))ty='tpt'}q.push(mk(ty,id))}
+ if(o.unit!=null){const u=UNITS[o.unit];const ex=shuf(u.ex).slice(0,o.hard?2:1);ex.forEach((e,k)=>q.splice(3+k*5,0,mk('rep',u.ids[0],e)));if(!o.only)q.splice(Math.min(q.length,6),0,mk('mat',null,shuf(u.w).slice(0,5)))}
+ return q.slice(0,n+3)}
+
+/* ---------- views ---------- */
+let tab='path';
+function hdr(){regen();const s=streakNow();$('#h-streak').innerHTML=I.fire+s;$('#h-streak').classList.toggle('off',st.last!==dayStr());$('#h-gems').innerHTML=I.gem+st.gems;$('#h-hearts').innerHTML=I.heart+st.hearts}
+function render(){hdr();missions();const L=league();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const v={path:vPath,prac:vPrac,mis:vMis,lg:()=>vLg(L),me:vMe}[tab]();$('#main').innerHTML=v;$('#side').innerHTML=vSide(L);save();if(st.lgMsg){toast(st.lgMsg);st.lgMsg='';save()}}
+function vPath(){const ci=curIdx();const off=[0,58,82,58,0,-58,-82];const SEC=[[0,'Seção 1 · Fundamentos (A1)'],[8,'Seção 2 · Explorador (A1)']];let h='';UNITS.forEach((u,ui)=>{const sc=SEC.find(x=>x[0]===ui);if(sc)h+=`<div class="sec-h" id="sec-${ui}">${sc[1]}</div>`;h+=`<section class="unit" id="unit-${ui}"><div class="band" style="background:${u.col}"><div><small>Unidade ${ui+1} · inspirada em ${esc(u.insp)}</small><h2>${esc(u.t)}</h2><p>${esc(u.pt)}: ${esc(u.topic)}</p><button class="gb" data-a="guide" data-u="${ui}">${I.guide} Guia da unidade</button></div><svg class="art" viewBox="0 0 64 64" fill="#fff" aria-hidden="true">${ART[u.ic]}</svg></div><div class="nodes">`;
+ NODES.filter(n=>n.u===ui).forEach((n,k)=>{const d=done(n),cur=n.idx===ci,lock=n.idx>ci;const cls=d?'done':lock?'lock':'';const ic=d&&n.t!=='chest'?I.check:lock?I.lock:n.ic;const pr=st.prog[n.id]||0;
+  h+=`<button class="node ${cls} ${cur?'cur':''}" style="--c:${u.col};background:${u.col};box-shadow:0 7px 0 color-mix(in srgb,${u.col} 70%,#000);transform:translateX(${off[k]}px)" data-a="node" data-n="${n.idx}" aria-label="${esc(n.name)}${d?' (concluída)':lock?' (bloqueada)':''}">${ic}${cur?`<span class="lbl">${n.t==='chest'?'Abrir':pr?'Continuar':'Começar'}</span>`:''}${n.need>1&&!d&&pr?`<span class="pr">${pr}/${n.need}</span>`:''}</button>`});
+ h+='</div></section>'});
+ NEXT.forEach(([t,l])=>{h+=`<div class="next"><h3>${esc(t)}</h3><p class="mut small">Em produção.</p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`});
+ return h}
+function vSide(L){const tx=todayXp(),ms=missions();const me=L.b.findIndex(x=>x.me)+1;return`<div class="card"><h3>Meta diária</h3><div class="row"><div class="bar grow"><i style="width:${Math.min(100,tx/st.goal*100)}%"></i></div><b>${tx}/${st.goal} XP</b></div></div><div class="card"><h3>Missões de hoje</h3>${ms.l.map(m=>{const d=MP.find(x=>x.id===m.id);return`<div style="margin:8px 0"><div class="small">${esc(d.t(d.n))}</div><div class="bar"><i style="width:${m.p/d.n*100}%"></i></div></div>`}).join('')}<button class="btn sec" style="width:100%;margin-top:8px" data-a="tab" data-v="mis">Ver missões</button></div><div class="card"><h3>Liga ${TIERS[st.tier]}</h3><p class="mut" style="margin:0">Você está em <b>${me}º</b> com ${st.wk.xp} XP nesta semana.</p></div>`}
+function vPrac(){const seenIds=ALL.filter(seen);const weak=seenIds.filter(id=>st.it[id].s<3).length;
+ let h=`<div class="pg"><h1>Central de prática</h1><p class="lead">Revise o que errou, treine o ouvido e consulte tudo o que já aprendeu. Treinos aqui não gastam vidas e cada um devolve 1 vida.</p><div class="grid2">
+ <div class="card"><h3>Revisar erros</h3><p class="big">${st.mist.length}</p><p class="mut small">frases que você errou recentemente</p><button class="btn" style="width:100%" data-a="prac" data-m="mist" ${st.mist.length?'':'disabled'}>Revisar</button></div>
+ <div class="card"><h3>Frases fracas</h3><p class="big">${weak}</p><p class="mut small">vistas, mas ainda pouco fixadas</p><button class="btn" style="width:100%" data-a="prac" data-m="weak" ${seenIds.length?'':'disabled'}>Treinar</button></div>
+ <div class="card"><h3>Treino de escuta</h3><p class="mut small">Só áudio: monte e escreva o que ouvir.</p><button class="btn" style="width:100%" data-a="prac" data-m="lis" ${seenIds.length&&audioOn()?'':'disabled'}>Ouvir</button></div>
+ <div class="card"><h3>Revisão geral</h3><p class="mut small">Mistura de tudo que já apareceu, priorizando o que vence hoje.</p><button class="btn" style="width:100%" data-a="prac" data-m="mix" ${seenIds.length?'':'disabled'}>Revisar tudo</button></div></div>
+ <div class="card"><h3>Vocabulário</h3><input type="search" id="vq" placeholder="Buscar em francês ou português" aria-label="Buscar vocabulário"><div id="vlist">${vocList('')}</div></div></div>`;return h}
+function vocList(q){q=deacc(q.toLowerCase().trim());let h='';UNITS.forEach((u,ui)=>{const rows=u.ids.filter(id=>!q||deacc((P[id].fr+' '+P[id].pt).toLowerCase()).includes(q));if(!rows.length)return;h+=`<h3 style="margin:16px 0 4px;font-size:17px">${ui+1}. ${esc(u.t)}</h3>`+rows.map(id=>{const p=P[id],it=st.it[id];return`<div class="voc ${it?'':'dim'}"><button class="spk" data-a="say" data-t="${esc(p.fr)}" aria-label="Ouvir">${I.spk}</button><div><b>${esc(p.fr)}</b><span class="mut">${esc(p.pt)}</span>${it?`<div class="bar" style="height:6px;margin-top:6px;max-width:160px"><i style="width:${it.s*20}%"></i></div>`:''}</div></div>`}).join('')});return h||'<p class="mut">Nada encontrado.</p>'}
+function vMis(){const ms=missions(),tx=todayXp(),mk_=monKey();if(st.mon.m!==mk_){st.mon.m=mk_;st.mon.n=0}const mn=MONTHS[+mk_.slice(5)-1];
+ return`<div class="pg"><h1>Missões</h1><p class="lead">Novas missões todo dia à meia-noite. Resgate as gemas quando completar.</p>
+ <div class="card"><h3>Meta diária: ${st.goal} XP</h3><div class="row"><div class="bar grow"><i style="width:${Math.min(100,tx/st.goal*100)}%"></i></div><b>${tx}</b></div></div>
+ ${ms.l.map((m,i)=>{const d=MP.find(x=>x.id===m.id);const ok=m.p>=d.n;return`<div class="card row"><div class="grow"><b>${esc(d.t(d.n))}</b><div class="bar" style="margin:8px 0 4px"><i style="width:${m.p/d.n*100}%"></i></div><span class="mut small">${m.p}/${d.n} · ${d.g} gemas</span></div>${m.c?'<span class="mut">Resgatada</span>':`<button class="btn yel" data-a="claim" data-i="${i}" ${ok?'':'disabled'}>Resgatar</button>`}</div>`}).join('')}
+ <div class="card"><h3>Desafio de ${mn}</h3><p class="mut small" style="margin-top:0">Complete 30 missões diárias neste mês para ganhar a medalha Cinéfilo de ${mn}.</p><div class="row"><div class="bar grow"><i style="width:${Math.min(100,st.mon.n/30*100)}%"></i></div><b>${st.mon.n}/30</b></div></div>
+ <h2 style="font-size:26px;margin:24px 0 12px">Loja</h2>
+ <div class="card row"><div class="grow"><b>Bloqueio de ofensiva</b><div class="mut small">Protege sua ofensiva por um dia sem estudo. Você tem ${st.freezes}/2.</div></div><button class="btn" data-a="buy" data-k="fr" ${st.freezes>=2||st.gems<200?'disabled':''}>${I.gem.replace('<svg','<svg width="18" height="18" style="display:inline;vertical-align:-3px"')} 200</button></div>
+ <div class="card row"><div class="grow"><b>Recarregar vidas</b><div class="mut small">Volta para 5 vidas na hora. Vidas também voltam sozinhas: 1 a cada 30 min.</div></div><button class="btn red" data-a="buy" data-k="hp" ${st.hearts>=5||st.gems<350?'disabled':''}>${I.gem.replace('<svg','<svg width="18" height="18" style="display:inline;vertical-align:-3px"')} 350</button></div></div>`}
+function vLg(L){return`<div class="pg"><h1>Liga ${TIERS[st.tier]}</h1><p class="lead">Os 7 primeiros sobem de liga, os 5 últimos descem. Faltam ${L.left} dia${L.left===1?'':'s'}.</p><p class="mut small">Liga simulada: como o progresso fica só neste navegador, os outros 29 participantes são fictícios.</p><div class="card" style="padding:8px">${L.b.map((x,i)=>`${i===7?'<div class="lg-z">Zona de promoção acima</div>':''}${i===25?'<div class="lg-z">Zona de rebaixamento abaixo</div>':''}<div class="lg-row ${x.me?'me':''}"><b>${i+1}</b><span>${esc(x.n)}</span><span>${x.xp} XP</span></div>`).join('')}</div></div>`}
+function vMe(){const d=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);d.push([['D','S','T','Q','Q','S','S'][x.getDay()],st.days[dayStr(x)]||0])}const mx=Math.max(st.goal,...d.map(x=>x[1]));const lc=NODES.filter(done).length;
+ return`<div class="pg"><h1>Seu perfil</h1><div class="grid2"><div class="card"><span class="mut small">Ofensiva</span><p class="big">${streakNow()} dias</p></div><div class="card"><span class="mut small">XP total</span><p class="big">${st.xp}</p></div><div class="card"><span class="mut small">Frases aprendidas</span><p class="big">${ALL.filter(seen).length}/${ALL.length}</p></div><div class="card"><span class="mut small">Etapas concluídas</span><p class="big">${lc}/${NODES.length}</p></div></div>
+ <div class="card"><h3>XP nos últimos 7 dias</h3><div class="days">${d.map(([l,v])=>`<div><span>${v||''}</span><i style="height:${v/mx*100}%"></i>${l}</div>`).join('')}</div></div>
+ <div class="card"><h3>Conquistas</h3><p class="mut small" style="margin-top:0">${[['Primeira cena',st.stats.les>=1],['Contador de histórias (3 histórias)',st.stats.sto>=3],['Perfeccionista (5 lições sem erro)',st.stats.perf>=5],['Ofensiva de 7 dias',st.streak>=7],['Combo de 15',st.stats.best>=15],['Fim da Seção 1',curIdx()>=56],['Fim da Seção 2',curIdx()>=NODES.length]].map(([t,o])=>`${o?'✓':'○'} ${t}`).join('<br>')}${st.mon.badges.length?'<br>'+st.mon.badges.map(b=>'✓ '+esc(b)).join('<br>'):''}</p></div>
+ <div class="card"><h3>Meta diária</h3><div class="pick">${[[10,'Leve'],[20,'Regular'],[30,'Séria'],[50,'Intensa']].map(([g,l])=>`<button class="chip ${st.goal===g?'on':''}" data-a="goal" data-g="${g}">${l} · ${g} XP</button>`).join('')}</div></div>
+ <div class="card"><h3>Áudio em francês</h3><p class="mut small" style="margin-top:0">${canSpeak?`Usa a voz do seu sistema${VO?` (${esc(VO.name)})`:''}. Sem voz francesa instalada, a pronúncia pode sair com sotaque.`:'Seu navegador não oferece síntese de voz, então os exercícios de escuta ficam desligados.'}</p><div class="pick"><button class="chip ${st.audio?'on':''}" data-a="audio" ${canSpeak?'':'disabled'}>${st.audio?'Áudio ligado':'Áudio desligado'}</button><button class="chip" data-a="say" data-t="Bonjour ! Bienvenue au cinéma.">Testar voz</button></div></div>
+ <div class="card"><h3>Onde seu progresso fica salvo</h3><p class="mut small" style="margin:0">${CL.state==='cloud'?'Na sua conta Claude: abra o app em qualquer aparelho e continue de onde parou.':CL.state==='err'?'Não consegui falar com sua conta agora. O progresso continua salvo neste navegador e sobe para a conta quando a conexão voltar.':'Neste navegador. Ao abrir o app logado na sua conta Claude, ele passa a ser salvo na conta.'}</p></div>
+ <div class="card"><h3>Recomeçar</h3><p class="mut small" style="margin-top:0">Apaga todo o progresso, neste navegador e na sua conta.</p><button class="btn sec" data-a="reset">Apagar progresso</button></div></div>`}
+
+/* ---------- modals ---------- */
+function modal(h){$('#modal').innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${h}</div>`;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',3500)}
+function guide(ui){const u=UNITS[ui];modal(`<div class="gh" style="background:${u.col}"><small>Guia · Unidade ${ui+1}</small><h2>${esc(u.t)}</h2><div>${esc(u.topic)}</div></div>
+ <h3>Na tela</h3><p class="note">${esc(u.tela)}</p>
+ <h3 style="margin-top:18px">Frases-chave</h3>${u.ids.map(id=>{const p=P[id];return`<div class="voc"><button class="spk" data-a="say" data-t="${esc(p.fr)}" aria-label="Ouvir">${I.spk}</button><div><b>${esc(p.fr)}</b><span class="mut">${esc(p.pt)}</span><div class="small mut" style="margin-top:4px">${esc(p.note)}</div></div></div>`}).join('')}
+ <h3 style="margin-top:18px">Gramática</h3>${u.gr.map(([t,x])=>`<div class="note"><b>${esc(t)}</b><br>${esc(x)}</div>`).join('')}
+ <h3 style="margin-top:18px">Palavras soltas úteis</h3><p>${u.w.map(([f,p])=>`<b>${esc(f)}</b> <span class="mut">${esc(p)}</span>`).join(' · ')}</p>
+ <div class="acts"><button class="btn" data-a="close">Fechar</button></div>`)}
+
+/* ---------- sessions ---------- */
+let S=null;
+function startNode(n){const u=UNITS[n.u];
+ if(n.t==='chest'){const g=15+Math.floor(Math.random()*21);st.gems+=g;st.prog[n.id]=1;save();modal(`<h2>Baú aberto!</h2><p>Você ganhou <b>${g} gemas</b> por chegar até aqui na unidade ${esc(u.t)}.</p><div class="acts"><button class="btn yel" data-a="close">Pegar</button></div>`);render();return}
+ if(n.t==='story'){startStory(n);return}
+ const legend=n.t==='trophy',prac=n.t==='practice';
+ if(!legend&&!prac&&st.hearts<=0){noHearts();return}
+ let ids,o={unit:n.u};
+ if(n.k==='l1'){ids=u.ids.slice(0,6);o.prioNew=1}
+ else if(n.k==='l2'){ids=u.ids.slice(6).concat(u.ids.slice(0,6).filter(()=>Math.random()<.35));o.prioNew=1}
+ else if(n.k==='l3'){const due=ALL.filter(id=>P[id].u<n.u&&seen(id)&&st.it[id].d<=Date.now());ids=u.ids.concat(shuf(due).slice(0,4))}
+ else if(prac){ids=u.ids.slice().sort((a,b)=>((st.it[a]||{}).s||0)-((st.it[b]||{}).s||0)).slice(0,6).concat(st.mist.filter(id=>P[id].u<=n.u).slice(0,4))}
+ else{ids=u.ids;o.hard=1}
+ const q=build(ids,legend?14:prac?9:11,o);
+ begin({node:n,mode:legend?'legend':prac?'prac':'lesson',q,title:n.name})}
+function startPrac(m){const s=ALL.filter(seen);let ids,o={};
+ if(m==='mist')ids=st.mist.slice(0,12);else if(m==='weak')ids=s.sort((a,b)=>st.it[a].s-st.it[b].s).slice(0,10);else if(m==='lis'){ids=shuf(s).slice(0,10);o.only=['lis','lis','typ']}else{const due=s.filter(id=>st.it[id].d<=Date.now());ids=shuf(due.length>=5?due:s).slice(0,12)}
+ if(!ids.length)return;begin({node:null,mode:'prac',q:build(ids,Math.min(10,Math.max(6,ids.length)),o),title:'Prática'})}
+function begin(o){S=Object.assign(o,{i:0,total:o.q.length,ok:0,bad:0,combo:0,best:0,lives:3,t0:Date.now(),sel:[],ch:null,checked:false,lisOk:0});$('#ov').hidden=false;document.body.style.overflow='hidden';drawEx()}
+function lbar(){const pct=S.i/Math.max(S.q.length,1)*100;const lv=S.mode==='legend'?`<span class="stat s-heart" title="Chances">${I.troph} ${S.lives}</span>`:S.mode==='prac'?'<span class="stat mut small">sem vidas</span>':`<span class="stat s-heart">${I.heart}${st.hearts}</span>`;return`<div class="lbar"><button class="x" data-a="quit" aria-label="Sair">${I.x}</button><div class="pbar"><i style="width:${pct}%"></i></div>${lv}</div>`}
+function spkBtns(t){return`<div class="audios"><button class="aud" data-a="say" data-t="${esc(t)}" aria-label="Ouvir">${I.spk}</button><button class="aud sm" data-a="say" data-t="${esc(t)}" data-slow="1" aria-label="Ouvir devagar">${I.slow}</button></div>`}
+function drawEx(){const e=S.q[S.i];S.sel=[];S.ch=null;S.checked=false;let b='';
+ const isNew=e.ty==='mcfr'&&e.id&&!seen(e.id);
+ b+=`${isNew?'<span class="tag">Frase nova</span>':''}${e.re?'<span class="tag">Erro anterior</span>':''}<h2>${esc(e.h)}</h2>`;
+ if(e.ty==='mcfr'||e.ty==='tpt')b+=`<div class="say"><button class="spk" data-a="say" data-t="${esc(e.fr)}" aria-label="Ouvir">${I.spk}</button><div class="bubble">${esc(e.fr)}</div></div>`;
+ if(e.ty==='mcpt'||e.ty==='tfr')b+=`<div class="say"><div class="bubble">${esc(e.pt)}</div></div>`;
+ if(e.au)b+=spkBtns(e.au);
+ if(e.ty==='rep'){b+=`<div class="say"><span class="who" style="background:${UNITS[P[e.id].u].col}">?</span><button class="bubble" style="text-align:left" data-a="say" data-t="${esc(e.say)}">${esc(e.say)}<span class="pt">${esc(e.sayPt)}</span></button></div>`}
+ if(e.ty==='gap')b+=`<p class="gapline">${esc(e.line).replace('\u0000','<u>&nbsp;</u>')}</p><p class="mut" style="margin:0 0 20px">${esc(e.pt)}</p>`;
+ if(e.tiles)b+=`<div class="ans" id="ans"></div><div class="bank" id="bank">${e.tiles.map((t,i)=>`<button class="tile" data-a="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+ if(e.ty==='typ')b+=`<input type="text" id="typ" autocomplete="off" autocapitalize="off" spellcheck="false" lang="fr" placeholder="Escreva em francês" aria-label="Sua resposta">`;
+ if(e.opts)b+=`<div class="opts">${e.opts.map((t,i)=>`<button class="opt" data-a="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(t)}</button>`).join('')}</div>`;
+ if(e.ty==='mat'){S.ml=null;b+=`<div class="mgrid">${e.left.map((li,k)=>`<button class="opt" data-a="mat" data-s="l" data-i="${li}" data-t="${esc(e.pairs[li][0])}">${esc(e.pairs[li][0])}</button><button class="opt" data-a="mat" data-s="r" data-i="${e.right[k]}">${esc(e.pairs[e.right[k]][1])}</button>`).join('')}</div>`}
+ $('#ov').innerHTML=lbar()+`<div class="lbody">${b}</div><div class="lfoot" id="ft"><div class="in"><div class="fb"></div><button class="btn" id="chk" data-a="chk" disabled>Verificar</button></div></div>`;
+ if(e.ty==='mat')$('#chk').style.display='none';
+ if(e.ty==='typ'){const inp=$('#typ');inp.addEventListener('input',()=>{$('#chk').disabled=!inp.value.trim()});setTimeout(()=>inp.focus(),50)}
+ if(e.au)say(e.au);else if(e.fr&&isNew)say(e.fr);else if(e.ty==='rep')say(e.say)}
+function drawTiles(){const e=S.q[S.i];$('#ans').innerHTML=S.sel.map((ti,k)=>`<button class="tile" data-a="untile" data-k="${k}">${esc(e.tiles[ti])}</button>`).join('');document.querySelectorAll('#bank .tile').forEach(t=>t.classList.toggle('used',S.sel.includes(+t.dataset.i)));$('#chk').disabled=!S.sel.length}
+function answerText(){const e=S.q[S.i];if(e.tiles)return S.sel.map(i=>e.tiles[i]).join(' ');if(e.opts)return S.ch==null?'':e.opts[S.ch];if(e.ty==='typ')return $('#typ').value;return''}
+function check(){const e=S.q[S.i];if(S.checked){next();return}const a=answerText();if(!a.trim())return;let ok=norm(a)===norm(e.ans),acc=false;
+ if(!ok&&e.ty==='typ'&&deacc(norm(a))===deacc(norm(e.ans))){ok=true;acc=true}
+ S.checked=true;result(ok,e,acc)}
+function result(ok,e,acc){const ft=$('#ft');const p=e.id?P[e.id]:null;
+ if(e.opts)document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(e.opts[i]===e.ans)b.classList.add('good');else if(i===S.ch)b.classList.add('bad')});
+ if(ok){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);if(e.lis)S.lisOk++}else{S.bad++;S.combo=0;if(S.mode==='lesson'){st.hearts=Math.max(0,st.hearts-1);if(st.hearts<5&&st.hearts===4)st.hTs=Date.now()}if(S.mode==='legend')S.lives--;S.q.push(Object.assign({},e,{re:1}));ft.querySelector('.in').classList.add('shake')}
+ if(e.id&&e.ty!=='rep')grade(e.id,ok);
+ const showFull=e.ty==='gap'?e.full:e.ans;
+ let tip='';if(p&&e.ty!=='rep'&&(!ok||!seen(e.id)||Math.random()<.35))tip=p.note;
+ if(e.ty==='rep'&&!ok)tip='Pense no que faria sentido como resposta direta a essa fala, nesse contexto.';
+ const fb=ok?`<b>${acc?'Quase perfeito!':rnd(['Très bien !','Parfait !','Bravo !','Excellent !','Super !'])}</b>${acc?`<div class="tip">Atenção aos acentos: ${esc(e.ans)}</div>`:''}${p&&e.ty!=='mcfr'&&e.ty!=='tpt'?`<div class="tip">${esc(p.fr)} = ${esc(p.pt)}</div>`:''}${tip&&ok?`<div class="tip">Dica: ${esc(tip)}</div>`:''}`
+  :`<b>Resposta correta:</b><div class="tip" style="font-size:17px;font-weight:700">${esc(showFull)}</div>${p&&e.ty!=='rep'?`<div class="tip">${esc(p.pt)}</div>`:''}${tip?`<div class="tip">Por quê: ${esc(tip)}</div>`:''}`;
+ ft.className='lfoot '+(ok?'ok':'bad');ft.querySelector('.fb').innerHTML=fb;const c=$('#chk');c.disabled=false;c.textContent='Continuar';c.style.display='';c.focus();
+ document.querySelectorAll('.tile').forEach(t=>t.disabled=true);const inp=$('#typ');if(inp)inp.disabled=true;
+ if(p&&(e.ty==='tfr'||e.ty==='mcpt'||e.ty==='gap'))say(p.fr);
+ if(!ok)$('.lbar').outerHTML=lbar();
+ save()}
+function next(){if(S.mode==='lesson'&&st.hearts<=0){endSession(false,'hearts');return}if(S.mode==='legend'&&S.lives<=0){endSession(false,'legend');return}S.i++;if(S.i>=S.q.length){endSession(true);return}drawEx()}
+function quit(){if(!S)return;modal(`<h2>Sair da lição?</h2><p>Você vai perder o progresso desta lição.</p><div class="acts"><button class="btn" data-a="close">Continuar estudando</button><button class="btn sec" data-a="quit-yes">Sair</button></div>`)}
+function closeOv(){$('#ov').hidden=true;$('#ov').innerHTML='';document.body.style.overflow='';S=null;try{speechSynthesis.cancel()}catch(e){}render()}
+function award(xp){st.xp+=xp;const t=dayStr();const before=st.days[t]||0;st.days[t]=before+xp;st.wk.xp+=xp;ev('xp',xp);const nb=bumpStreak();return{nb,goalHit:before<st.goal&&before+xp>=st.goal}}
+function endSession(win,why){const n=S.node;
+ if(!win){const msg=why==='hearts'?'Suas vidas acabaram. Faça uma prática (não gasta vidas e devolve 1) ou espere: 1 vida volta a cada 30 minutos.':'Você usou as 3 chances do desafio lendário. Revise a unidade e tente de novo.';$('#ov').innerHTML=`<div class="res"><h1 style="font-size:40px">${why==='hearts'?'Sem vidas':'Quase!'}</h1><p class="lead" style="max-width:460px;margin:12px auto">${msg}</p><div class="acts" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${why==='hearts'?'<button class="btn" data-a="prac-hp">Praticar para ganhar vida</button>':''}<button class="btn sec" data-a="done">Voltar à trilha</button></div></div>`;save();return}
+ const perf=S.bad===0&&S.mode!=='prac';const base=S.mode==='legend'?40:S.mode==='prac'?10:10;const xp=base+(perf?5:0)+Math.floor(S.best/5);
+ const r=award(xp);if(S.mode==='prac'&&st.hearts<5)st.hearts++;
+ if(S.mode==='legend')st.gems+=30;
+ if(n)st.prog[n.id]=(st.prog[n.id]||0)+1;
+ if(S.mode!=='prac'||n){st.stats.les++;ev('les',1)}if(perf){st.stats.perf++;ev('perf',1)}ev('combo',S.best,true);if(S.lisOk)ev('lis',S.lisOk);st.stats.best=Math.max(st.stats.best,S.best);st.stats.cor+=S.ok;
+ const acc=Math.round(S.ok/Math.max(1,S.ok+S.bad)*100),sec=Math.round((Date.now()-S.t0)/1000);save();
+ $('#ov').innerHTML=`<div class="res"><span class="tag">${S.mode==='legend'?'Unidade lendária!':perf?'Lição perfeita':'Lição concluída'}</span><h1 style="font-size:clamp(36px,8vw,52px);margin-top:8px">${S.mode==='legend'?'Légendaire !':rnd(['Bien joué !','Félicitations !','Génial !'])}</h1>${r.nb?`<p class="lead" style="margin-top:12px">Ofensiva: ${st.streak} dia${st.streak>1?'s':''} seguidos.</p>`:''}${r.goalHit?'<p class="lead">Meta diária batida!</p>':''}<div class="stats"><div><span class="mut small">XP</span><b>+${xp}</b></div><div><span class="mut small">Acertos</span><b>${acc}%</b></div><div><span class="mut small">Tempo</span><b>${Math.floor(sec/60)}:${pad(sec%60)}</b></div></div>${S.mode==='legend'?'<p class="lead">+30 gemas</p>':''}${S.mode==='prac'?'<p class="lead">+1 vida pela prática</p>':''}<button class="btn" data-a="done" id="donebtn" style="min-width:220px">Continuar</button></div>`;$('#donebtn').focus()}
+function noHearts(){modal(`<h2>Sem vidas</h2><p>Você ficou sem vidas. Uma vida volta a cada 30 minutos.</p><div class="acts"><button class="btn" data-a="prac-hp">Praticar para ganhar vida</button><button class="btn red" data-a="buy" data-k="hp" ${st.gems<350?'disabled':''}>Recarregar (350 gemas)</button><button class="btn sec" data-a="close">Agora não</button></div>`)}
+
+/* ---------- story ---------- */
+function startStory(n){const u=UNITS[n.u];S={node:n,mode:'story',story:u.story,u:n.u,i:0,shown:[],wait:false,t0:Date.now(),ok:0,bad:0,best:0,combo:0,lisOk:0};$('#ov').hidden=false;document.body.style.overflow='hidden';
+ $('#ov').innerHTML=`<div class="lbar"><button class="x" data-a="quit" aria-label="Sair">${I.x}</button><div class="pbar"><i id="spb" style="width:0"></i></div><button class="trt" data-a="trt">${st.tr?'Ocultar tradução':'Mostrar tradução'}</button></div><div class="lbody" id="sb"><span class="tag">História · ${esc(u.t)}</span><h2>${esc(u.story.t)}</h2><p class="mut">${esc(u.story.d)}</p></div><div class="lfoot" id="ft"><div class="in"><div class="fb mut small">Toque numa fala para ouvir de novo.</div><button class="btn" id="chk" data-a="snext">Começar</button></div></div>`;$('#chk').focus()}
+const SPK_COL={Bia:'#2633d9'};
+function spCol(s){return SPK_COL[s]||['#d6336c','#0f8b8d','#e0661b','#8a2be2','#c2412d','#2f6db0'][hash(s)%6]}
+function sLine(x){if(x.n)return`<p class="st-n">${esc(x.n)}</p>`;return`<div class="st-line"><span class="who" style="background:${spCol(x.s)}" title="${esc(x.s)}">${esc(x.s[0])}</span><button class="bubble" style="text-align:left" data-a="say" data-t="${esc(x.f)}"><span class="small mut" style="display:block;font-weight:700">${esc(x.s)}</span>${esc(x.f)}${st.tr&&x.p?`<span class="pt">${esc(x.p)}</span>`:''}</button></div>`}
+function sNext(){const L=S.story.l;if(S.wait)return;if(S.i>=L.length){finishStory();return}const x=L[S.i];const sb=$('#sb');
+ if(x.q||x.pick){S.wait=true;const opts=x.q?x.o:x.pick;const ord=shuf(opts.map((t,i)=>i));sb.insertAdjacentHTML('beforeend',`<div class="st-q" id="sq"><p>${x.q?esc(x.q):`O que ${esc(x.s)} diz?`}</p><div class="opts">${ord.map(i=>`<button class="opt" data-a="sopt" data-i="${i}">${esc(opts[i])}</button>`).join('')}</div></div>`);$('#chk').disabled=true;$('#chk').textContent='Responda para continuar'}
+ else{sb.insertAdjacentHTML('beforeend',sLine(x));if(x.f)say(x.f);S.i++;$('#chk').textContent=S.i>=L.length?'Terminar':'Continuar'}
+ $('#spb').style.width=(S.i/L.length*100)+'%';sb.scrollTop=sb.scrollHeight}
+function sOpt(b){const x=S.story.l[S.i];const i=+b.dataset.i;const ok=i===x.a;if(!ok){b.classList.add('bad','shake');b.disabled=true;S.bad++;S.combo=0;return}
+ b.classList.add('good');document.querySelectorAll('#sq .opt').forEach(o=>o.disabled=true);S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);$('#sq').removeAttribute('id');
+ if(x.pick){const line={s:x.s,f:x.pick[x.a],p:x.p};$('#sb').insertAdjacentHTML('beforeend',sLine(line));say(line.f)}
+ S.i++;S.wait=false;const c=$('#chk');c.disabled=false;c.textContent=S.i>=S.story.l.length?'Terminar':'Continuar';c.focus();$('#sb').scrollTop=$('#sb').scrollHeight}
+function finishStory(){const n=S.node;const r=award(15);st.prog[n.id]=(st.prog[n.id]||0)+1;st.stats.sto++;ev('sto',1);ev('combo',S.best,true);save();
+ $('#ov').innerHTML=`<div class="res"><span class="tag">História concluída</span><h1 style="font-size:clamp(36px,8vw,52px);margin-top:8px">Fin.</h1>${r.nb?`<p class="lead" style="margin-top:12px">Ofensiva: ${st.streak} dia${st.streak>1?'s':''} seguidos.</p>`:''}<div class="stats"><div><span class="mut small">XP</span><b>+15</b></div><div><span class="mut small">Perguntas</span><b>${S.ok}</b></div><div><span class="mut small">Erros</span><b>${S.bad}</b></div></div><button class="btn" data-a="done" id="donebtn" style="min-width:220px">Continuar</button></div>`;$('#donebtn').focus()}
+
+/* ---------- events ---------- */
+const A={
+tab:b=>{tab=b.dataset.v;closeModal();render();window.scrollTo(0,0)},
+node:b=>{const n=NODES[+b.dataset.n];if(n.idx>curIdx()){toast('Complete as etapas anteriores para desbloquear.');return}startNode(n)},
+guide:b=>guide(+b.dataset.u),
+close:()=>closeModal(),
+say:b=>say(b.dataset.t,!!b.dataset.slow),
+tile:b=>{if(S.checked)return;S.sel.push(+b.dataset.i);drawTiles();say(S.q[S.i].tiles[+b.dataset.i])},
+untile:b=>{if(S.checked)return;S.sel.splice(+b.dataset.k,1);drawTiles()},
+opt:b=>{if(S.checked)return;S.ch=+b.dataset.i;document.querySelectorAll('.opt').forEach((o,i)=>o.classList.toggle('on',i===S.ch));$('#chk').disabled=false;const t=S.q[S.i].opts[S.ch];if(S.q[S.i].ty!=='mcfr')say(t)},
+mat:b=>{const e=S.q[S.i];if(b.dataset.s==='l')say(b.dataset.t);const prev=S.ml;if(!prev||prev.dataset.s===b.dataset.s){if(prev)prev.classList.remove('on');S.ml=b;b.classList.add('on');return}
+ if(prev.dataset.i===b.dataset.i){prev.classList.remove('on');prev.classList.add('ok');b.classList.add('ok');e.got.push(+b.dataset.i);S.ml=null;if(e.got.length===e.pairs.length){S.checked=true;S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);const ft=$('#ft');ft.className='lfoot ok';ft.querySelector('.fb').innerHTML='<b>Todos os pares!</b>';const c=$('#chk');c.style.display='';c.disabled=false;c.textContent='Continuar';c.focus()}}
+ else{prev.classList.remove('on');[prev,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)});S.ml=null}},
+chk:()=>check(),
+quit:()=>{if(S&&S.mode==='story'&&S.i===0){closeOv();return}quit()},
+'quit-yes':()=>{closeModal();closeOv()},
+done:()=>closeOv(),
+snext:()=>sNext(),
+sopt:b=>sOpt(b),
+trt:b=>{st.tr=!st.tr;b.textContent=st.tr?'Ocultar tradução':'Mostrar tradução';save()},
+claim:b=>{const m=missions().l[+b.dataset.i];const d=MP.find(x=>x.id===m.id);if(m.c||m.p<d.n)return;m.c=true;st.gems+=d.g;const k=monKey();if(st.mon.m!==k){st.mon.m=k;st.mon.n=0}st.mon.n++;if(st.mon.n===30){const bd='Cinéfilo de '+MONTHS[+k.slice(5)-1]+' '+k.slice(0,4);if(!st.mon.badges.includes(bd))st.mon.badges.push(bd)}toast(`+${d.g} gemas`);render()},
+buy:b=>{if(b.dataset.k==='fr'&&st.gems>=200&&st.freezes<2){st.gems-=200;st.freezes++;toast('Bloqueio de ofensiva equipado.')}else if(b.dataset.k==='hp'&&st.gems>=350&&st.hearts<5){st.gems-=350;st.hearts=5;closeModal();toast('Vidas recarregadas.')}render()},
+goal:b=>{st.goal=+b.dataset.g;render()},
+audio:()=>{st.audio=!st.audio;render()},
+reset:()=>modal(`<h2>Apagar todo o progresso?</h2><p>XP, ofensiva, gemas e frases aprendidas voltam do zero. Não dá para desfazer.</p><div class="acts"><button class="btn sec" data-a="close">Cancelar</button><button class="btn red" data-a="reset-yes">Apagar</button></div>`),
+'reset-yes':()=>{st=DEF();save();closeModal();tab='path';render()},
+prac:b=>startPrac(b.dataset.m),
+'prac-hp':()=>{closeModal();if(S)closeOv();const s=ALL.filter(seen);if(s.length)startPrac(st.mist.length?'mist':'weak');else toast('Ainda não há frases para praticar.')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b,e)});
+document.addEventListener('input',e=>{if(e.target.id==='vq')$('#vlist').innerHTML=vocList(e.target.value)});
+document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Escape')closeModal();return}if($('#ov').hidden||!S)return;
+ if(e.key==='Enter'){const c=$('#chk')||$('#donebtn');if(c&&!c.disabled&&c.style.display!=='none'){e.preventDefault();c.click()}return}
+ if(S.mode!=='story'&&!S.checked&&/^[1-4]$/.test(e.key)&&document.activeElement.id!=='typ'){const o=document.querySelectorAll('.opts .opt')[+e.key-1];if(o)o.click()}});
+setInterval(()=>{if(!S)hdr()},60e3);
+
+function start(snap){load(snap);try{window.claude?.hot?.snapshot?.(()=>st)}catch(e){}render();const ci=curIdx();if(ci>0&&ci<NODES.length){const el=document.getElementById('unit-'+NODES[ci].u);if(el&&NODES[ci].u>0)el.scrollIntoView()}}
+ let tries=0;const go=()=>{if(window.claude&&typeof claude.use==='function')cloud();else if(++tries<6)setTimeout(go,1000)};go();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
