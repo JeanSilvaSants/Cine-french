@@ -1,0 +1,15 @@
+{
+  "title": "Ciné Français",
+  "search": "App pessoal de estudo de idioma em trilha, com unidades inspiradas em séries e filmes. Lições curtas de tradução, escuta, pares e respostas em diálogo, histórias interativas e revisão de erros, com ofensiva, XP e meta diária.",
+  "langName": "francês",
+  "voice": "fr-FR",
+  "storageKey": "cinefr_template_v1",
+  "voiceTest": "Bonjour ! Bienvenue au cinéma.",
+  "praise": ["Très bien !", "Parfait !", "Bravo !", "Excellent !", "Super !"],
+  "cheers": ["Bien joué !", "Félicitations !", "Génial !"],
+  "legendary": "Légendaire !",
+  "theEnd": "Fin.",
+  "names": ["Bia", "Paris", "São", "Paulo", "Margaux"],
+  "sections": [[0, "Seção 1 · Fundamentos (A1)"], [8, "Seção 2 · Explorador (A1)"], [16, "Seção 3 · Viajante (A2)"], [24, "Seção 4 · Conversador (B1)"]],
+  "contentFiles": ["content.js"]
+}

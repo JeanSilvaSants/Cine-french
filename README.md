@@ -14,6 +14,10 @@ App de estudo de francês em trilha gamificada, com frases do dia a dia sempre e
 
 É um app pessoal, para uma pessoa só. Tem ofensiva diária, XP, meta diária com três missões do dia, central de prática (erros, frases fracas, escuta, vocabulário), guia da unidade e desafio lendário por unidade. Não há vidas, gemas, loja nem liga. O áudio em francês usa a síntese de voz do navegador (fr-FR).
 
+## Template para outros idiomas
+
+A pasta [`template/`](template/) traz a mesma base sem nada preso ao francês: idioma, voz e textos configuráveis em `config.json`, uma unidade de exemplo e um guia de como montar o app de outro idioma.
+
 ## Estrutura
 
 - `src/app.html`: interface e lógica, com o marcador `/*CONTENT*/`
