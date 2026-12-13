@@ -8,11 +8,11 @@ App de estudo de francês em trilha gamificada, com frases do dia a dia sempre e
 - **Seção 2 · Explorador (A1):** 8 unidades. Temas inspirados em Le Bureau des légendes, Hippocrate, Albergue Espanhol, Astrid et Raphaëlle, Camping, Coco Antes de Chanel, Le Sens de la fête e Les Choristes.
 - **Seção 3 · Viajante (A2):** 8 unidades. Temas inspirados em Táxi, Que Mal Eu Fiz a Deus?, filmes de Natal, Skam France, Family Business, O Chef, os policiais de Marseille e O Jantar dos Malas.
 - Cada unidade traz 12 frases com dica de uso, 8 palavras-chave, 4 trocas de diálogo, 3 notas de gramática, uma nota "Na tela" e uma história interativa.
-- Cada unidade tem 7 etapas: 3 lições, história, prática personalizada, baú e desafio lendário.
+- Cada unidade tem 6 etapas: 3 lições, história, prática personalizada e desafio lendário.
 
 ## Recursos
 
-Ofensiva com bloqueio, XP, meta diária, vidas, gemas, missões diárias e mensais, liga semanal simulada, central de prática (erros, frases fracas, escuta, vocabulário) e guia da unidade. O áudio em francês usa a síntese de voz do navegador (fr-FR).
+É um app pessoal, para uma pessoa só. Tem ofensiva diária, XP, meta diária com três missões do dia, central de prática (erros, frases fracas, escuta, vocabulário), guia da unidade e desafio lendário por unidade. Não há vidas, gemas, loja nem liga. O áudio em francês usa a síntese de voz do navegador (fr-FR).
 
 ## Estrutura
 
