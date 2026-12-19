@@ -12,7 +12,7 @@ App de estudo de francês em trilha gamificada, com frases do dia a dia sempre e
 
 ## Recursos
 
-É um app pessoal, para uma pessoa só. Tem ofensiva diária, XP, meta diária com três missões do dia, central de prática (erros, frases fracas, escuta, vocabulário), guia da unidade e desafio lendário por unidade. Não há vidas, gemas, loja nem liga. O áudio em francês usa a síntese de voz do navegador (fr-FR).
+É um app pessoal, para uma pessoa só. Tem ofensiva diária, XP, meta diária com três missões do dia, central de prática (erros, frases fracas, escuta, vocabulário), guia da unidade e desafio lendário por unidade. Não há vidas, gemas, loja nem liga. O áudio em francês usa a síntese de voz do navegador (fr-FR). Sem voz francesa (ex.: WebView do Android no APK), toca MP3 da função `api/tts.js` (Vercel).
 
 ## Template para outros idiomas
 
@@ -32,4 +32,4 @@ python3 build.py
 
 ## Progresso
 
-O progresso fica salvo no `localStorage` (chave `cinefr_v1`). Quando o app roda como artifact do Claude, ele também é sincronizado com a conta do usuário, no documento `data/users/<id>/progress`. Unidades novas devem ser **acrescentadas ao fim** de `UNITS`, porque os ids das frases dependem da posição (`u{unidade}p{frase}`).
+O progresso fica salvo no `localStorage` (chave `cinefr_v1`). Quando o app roda como artifact do Claude, ele também é sincronizado com a conta do usuário, no documento `data/users/<id>/progress`. Fora do Claude (Vercel, APK do Median), o usuário entra com email + senha na aba Perfil e o progresso sincroniza com o Supabase (projeto `cine-francais`, tabela `public.progress`, RLS: cada usuário só lê e grava a própria linha). Para isso, em Auth > Sign In / Providers > Email, "Confirm email" precisa estar desligado. Unidades novas devem ser **acrescentadas ao fim** de `UNITS`, porque os ids das frases dependem da posição (`u{unidade}p{frase}`).

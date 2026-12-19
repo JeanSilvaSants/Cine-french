@@ -263,7 +263,7 @@ async function pull(first){try{const snap=await withTO(CL.doc.get(),10000);if(sn
 async function cloud(){try{const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;CL.doc=db.doc('data/users/'+id+'/progress');await pull(true);if(tab==='me')render();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CL.doc&&!S)pull(false)})}catch(e){}}
 
 /* Supabase sync (fora do Claude: Vercel, APK do Median). Preencha url + key para ligar. */
-const SB={url:'',key:'',table:'progress'};
+const SB={url:'https://ezrdxwmebmhvmotzrpme.supabase.co',key:'sb_publishable_IRgRsDP1RFHyuVTQbJlGew_WiC72n9K',table:'progress'};
 let SBC=null,SBU=null,SBmail='',SBerr='',SBbusy=false;
 function sbDoc(uid){return{get:async()=>{const{data,error}=await SBC.from(SB.table).select('data').eq('user_id',uid).maybeSingle();if(error)throw error;return{exists:!!data,data:()=>data&&data.data,metadata:{}}},set:async v=>{const{error}=await SBC.from(SB.table).upsert({user_id:uid,data:v,updated_at:new Date().toISOString()});if(error)throw error}}}
 async function sbLink(){CL.ref=null;CL.doc=sbDoc(SBU.id);await pull(true);if(tab==='me')render()}
