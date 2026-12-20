@@ -456,7 +456,10 @@ const A={
 tab:b=>{tab=b.dataset.v;closeModal();render();window.scrollTo(0,0)},
 node:b=>{const n=NODES[+b.dataset.n];if(n.idx>curIdx()){toast('Complete as etapas anteriores para desbloquear.');return}startNode(n)},
 guide:b=>guide(+b.dataset.u),
-anki:b=>{const i=+b.dataset.s;try{const bl=new Blob([ankiTxt(i)],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`app-secao-${i+1}-anki.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Arquivo gerado. Se não baixar, use "Copiar texto".')}catch(e){toast('Não deu para baixar aqui. Use "Copiar texto".')}},
+anki:async b=>{const i=+b.dataset.s,name=`app-secao-${i+1}-anki.txt`,txt=ankiTxt(i);
+ if(window.claude&&typeof claude.use==='function'){let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:txt});toast('Arquivo salvo! No Anki: Arquivo › Importar.')}catch(e){if(e&&e.code!=='declined')toast('Não deu para baixar aqui. Use "Copiar texto".')}return}}
+ try{const bl=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Arquivo gerado. Se não baixar, use "Copiar texto".')}catch(e){toast('Não deu para baixar aqui. Use "Copiar texto".')}},
 ankicp:async b=>{const t=ankiTxt(+b.dataset.s);try{await navigator.clipboard.writeText(t);toast('Copiado! Cole num arquivo .txt e importe no Anki.')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Copiado! Cole num arquivo .txt e importe no Anki.':'Não consegui copiar neste navegador.')}},
 close:()=>closeModal(),
 say:b=>say(b.dataset.t,!!b.dataset.slow),
