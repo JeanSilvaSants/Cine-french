@@ -69,6 +69,7 @@ svg{display:block}
 @media(prefers-reduced-motion:no-preference){.node.cur .lbl{animation:bob 1.6s ease-in-out infinite}}
 @keyframes bob{50%{transform:translate(-50%,-5px)}}
 .next{margin:28px 12px 0;padding:18px;border-radius:18px;background:var(--card);border:2px dashed var(--line)}
+.next.anki{border-style:solid}
 .next h3{font-size:20px;margin-bottom:6px}
 .next ul{margin:6px 0 0;padding-left:20px;color:var(--mut)}
 /* cards */
@@ -2008,10 +2009,19 @@ function build(ids,n,o={}){ids=ids.filter(Boolean);let q=[];let pool=shuf(ids);i
 let tab='path';
 function hdr(){const s=streakNow();$('#h-streak').innerHTML=I.fire+s+(s===1?' dia':' dias');$('#h-streak').classList.toggle('off',st.last!==dayStr())}
 function render(){hdr();missions();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));const v={path:vPath,prac:vPrac,me:vMe}[tab]();$('#main').innerHTML=v;$('#side').innerHTML=vSide();save()}
-function vPath(){const ci=curIdx();const off=[0,58,82,58,0,-58];const SEC=[[0,'Seção 1 · Fundamentos (A1)'],[8,'Seção 2 · Explorador (A1)'],[16,'Seção 3 · Viajante (A2)'],[24,'Seção 4 · Conversador (B1)'],[32,'Seção 5 · Fluente no dia a dia (B1)']];let h='';UNITS.forEach((u,ui)=>{const sc=SEC.find(x=>x[0]===ui);if(sc)h+=`<div class="sec-h" id="sec-${ui}">${sc[1]}</div>`;h+=`<section class="unit" id="unit-${ui}"><div class="band" style="background:${u.col}"><div><small>Unidade ${ui+1} · inspirada em ${esc(u.insp)}</small><h2>${esc(u.t)}</h2><p>${esc(u.pt)}: ${esc(u.topic)}</p><button class="gb" data-a="guide" data-u="${ui}">${I.guide} Guia da unidade</button></div><svg class="art" viewBox="0 0 64 64" fill="#fff" aria-hidden="true">${ART[u.ic]}</svg></div><div class="nodes">`;
+const SEC=[[0,'Seção 1 · Fundamentos (A1)'],[8,'Seção 2 · Explorador (A1)'],[16,'Seção 3 · Viajante (A2)'],[24,'Seção 4 · Conversador (B1)'],[32,'Seção 5 · Fluente no dia a dia (B1)']];
+function secRange(i){const a=SEC[i][0],b=i+1<SEC.length?SEC[i+1][0]:UNITS.length;return[a,b]}
+function ankiTxt(i){const[a,b]=secRange(i);const cl=x=>String(x||'').replace(/[\t\r\n]+/g,' ').trim();const L=['#separator:tab','#html:false','#tags column:3'];
+ for(let ui=a;ui<b;ui++){const u=UNITS[ui];const tg=`cine::secao${i+1} cine::unidade${ui+1}`;
+  u.ph.forEach(([fr,pt,n])=>L.push([cl(fr),cl(pt)+(n?' | '+cl(n):''),tg+' cine::frase'].join('\t')));
+  u.w.forEach(([fr,pt])=>L.push([cl(fr),cl(pt),tg+' cine::palavra'].join('\t')))}
+ return L.join('\n')+'\n'}
+function ankiBox(i){const[a,b]=secRange(i);const n=UNITS.slice(a,b).reduce((t,u)=>t+u.ph.length+u.w.length,0);return`<div class="next anki"><h3>Revisar no Anki</h3><p class="mut small">Baixe os ${n} cards da ${esc(SEC[i][1].split(' · ')[0])} (frases e palavras) em .txt e importe no Anki pelo menu Arquivo › Importar.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="anki" data-s="${i}">Baixar .txt para o Anki</button><button class="btn sec" data-a="ankicp" data-s="${i}">Copiar texto</button></div></div>`}
+function vPath(){const ci=curIdx();const off=[0,58,82,58,0,-58];let h='';UNITS.forEach((u,ui)=>{const si=SEC.findIndex(x=>x[0]===ui);const sc=SEC[si];if(sc&&si>0)h+=ankiBox(si-1);if(sc)h+=`<div class="sec-h" id="sec-${ui}">${sc[1]}</div>`;h+=`<section class="unit" id="unit-${ui}"><div class="band" style="background:${u.col}"><div><small>Unidade ${ui+1} · inspirada em ${esc(u.insp)}</small><h2>${esc(u.t)}</h2><p>${esc(u.pt)}: ${esc(u.topic)}</p><button class="gb" data-a="guide" data-u="${ui}">${I.guide} Guia da unidade</button></div><svg class="art" viewBox="0 0 64 64" fill="#fff" aria-hidden="true">${ART[u.ic]}</svg></div><div class="nodes">`;
  NODES.filter(n=>n.u===ui).forEach((n,k)=>{const d=done(n),cur=n.idx===ci,lock=n.idx>ci;const cls=d?'done':lock?'lock':'';const ic=d?I.check:lock?I.lock:n.ic;const pr=st.prog[n.id]||0;
   h+=`<button class="node ${cls} ${cur?'cur':''}" style="--c:${u.col};background:${u.col};box-shadow:0 7px 0 color-mix(in srgb,${u.col} 70%,#000);transform:translateX(${off[k]}px)" data-a="node" data-n="${n.idx}" aria-label="${esc(n.name)}${d?' (concluída)':lock?' (bloqueada)':''}">${ic}${cur?`<span class="lbl">${pr?'Continuar':'Começar'}</span>`:''}${n.need>1&&!d&&pr?`<span class="pr">${pr}/${n.need}</span>`:''}</button>`});
  h+='</div></section>'});
+ h+=ankiBox(SEC.length-1);
  NEXT.forEach(([t,l])=>{h+=`<div class="next"><h3>${esc(t)}</h3><p class="mut small">Em produção.</p><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`});
  return h}
 function today(){const tx=todayXp(),ms=missions();return`<div class="card"><h3>Meta de hoje</h3><div class="row"><div class="bar grow"><i style="width:${Math.min(100,tx/st.goal*100)}%"></i></div><b>${tx}/${st.goal} XP</b></div>${ms.l.map(m=>{const d=MP.find(x=>x.id===m.id);const ok=m.p>=d.n;return`<div style="margin:12px 0 0"><div class="small row"><span class="grow">${ok?'✓ ':''}${esc(d.t(d.n))}</span><span class="mut">${m.p}/${d.n}</span></div><div class="bar" style="height:8px;margin-top:4px"><i style="width:${m.p/d.n*100}%"></i></div></div>`}).join('')}</div>`}
@@ -2137,6 +2147,8 @@ const A={
 tab:b=>{tab=b.dataset.v;closeModal();render();window.scrollTo(0,0)},
 node:b=>{const n=NODES[+b.dataset.n];if(n.idx>curIdx()){toast('Complete as etapas anteriores para desbloquear.');return}startNode(n)},
 guide:b=>guide(+b.dataset.u),
+anki:b=>{const i=+b.dataset.s;try{const bl=new Blob([ankiTxt(i)],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`cine-francais-secao-${i+1}-anki.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Arquivo gerado. Se não baixar, use "Copiar texto".')}catch(e){toast('Não deu para baixar aqui. Use "Copiar texto".')}},
+ankicp:async b=>{const t=ankiTxt(+b.dataset.s);try{await navigator.clipboard.writeText(t);toast('Copiado! Cole num arquivo .txt e importe no Anki.')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Copiado! Cole num arquivo .txt e importe no Anki.':'Não consegui copiar neste navegador.')}},
 close:()=>closeModal(),
 say:b=>say(b.dataset.t,!!b.dataset.slow),
 tile:b=>{if(S.checked)return;S.sel.push(+b.dataset.i);drawTiles();say(S.q[S.i].tiles[+b.dataset.i])},

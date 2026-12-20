@@ -10,6 +10,7 @@ App de estudo de francês em trilha gamificada, com frases do dia a dia sempre e
 - **Seção 4 · Conversador (B1):** 8 unidades. Temas inspirados em Qual é o Nome do Bebê? (Le Prénom), O Pequeno Nicolau, Scènes de ménage, Asterix, O Novíssimo Testamento, Plan Cœur, Baron Noir e Até a Eternidade (Les Petits Mouchoirs).
 - **Seção 5 · Fluente no dia a dia (B1):** 8 unidades. Temas inspirados em Caméra Café, Um Doutor no Campo, Les Seigneurs, Belle Époque, Le Grand Bain, Tanguy, Kaamelott e o Festival de Cannes.
 - Cada unidade traz 12 frases com dica de uso, 8 palavras-chave, 4 trocas de diálogo, 3 notas de gramática, uma nota "Na tela" e uma história interativa.
+- No fim de cada seção há um botão **Revisar no Anki**: baixa um .txt (separado por tab, com tags `cine::secaoN`) com as frases e palavras da seção. No Anki: Arquivo › Importar.
 - Cada unidade tem 6 etapas: 3 lições, história, prática personalizada e desafio lendário.
 
 ## Recursos
